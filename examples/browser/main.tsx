@@ -12,7 +12,7 @@ if (!mode) {
   element.setAttribute("endpoint", "/api/chat");
   host.append(element);
 } else {
-  const cards = ["two enabled equipment choices", "leap day availability", "available time slots", "review and confirm"];
+  const cards = new URLSearchParams(location.search).has("carousel") ? ["shared carousel"] : ["two enabled equipment choices", "leap day availability", "available time slots", "review and confirm"];
   const [step, next] = createSignal(0);
   const model = () => {
     if (step() >= cards.length) return undefined;

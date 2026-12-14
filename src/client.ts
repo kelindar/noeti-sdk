@@ -1,6 +1,6 @@
 import { ChatError, runAGUITurn, type AGUITurn, type BaseEvent, type Fetch, type RunAgentInput } from "./agui.js";
 import { decodeAGUIEvent } from "./events.js";
-import { chatCatalogSupport, richChatCatalogID, pointerValue, uiItem, type Surface, type UIAction, type UIItem } from "./catalog.js";
+import { pointerValue, uiItem, type Surface, type UIAction, type UIItem } from "./catalog.js";
 
 export type Image = Readonly<{ ref: string; name?: string }>;
 export type Message = Readonly<{
@@ -74,8 +74,8 @@ export type OperatorTransport = {
 };
 
 export type ChatOptions =
-  | { endpoint: string; fetch?: Fetch; chatId?: string; catalogSupport?: AGUITurn["catalogSupport"] }
-  | { transport: ParticipantTransport; chatId?: string; target?: string; catalogSupport?: AGUITurn["catalogSupport"] }
+  | { endpoint: string; fetch?: Fetch; chatId?: string }
+  | { transport: ParticipantTransport; chatId?: string; target?: string }
   | { operator: OperatorTransport; chatId?: string };
 
 export interface ChatClient {
@@ -369,7 +369,6 @@ export function createChat(options: ChatOptions): ChatClient {
       await transport.run({
         ...turn,
         model: "target" in options ? options.target : undefined,
-        catalogSupport: ("catalogSupport" in options ? options.catalogSupport : undefined) ?? { ...chatCatalogSupport, catalogId: richChatCatalogID },
         signal: current.signal,
         onEvent: (event) => { if (!current.signal.aborted && !signal.aborted) eventData(event, turn.requestID); },
       });

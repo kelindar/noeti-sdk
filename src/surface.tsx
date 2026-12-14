@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createResource, createSignal, createUniqueId, For, Match, on, onCleanup, Show, Switch, untrack, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { actionValues, datesFor, pointerValue, optionsFor, type ChoiceOption, type Component, type UIAction, type UIItem } from "./catalog.js";
+import { cardOptions, type MapPosition, type ListItem, type Contact, actionValues, datesFor, pointerValue, optionsFor, type ChoiceOption, type Component, type UIAction, type UIItem } from "./catalog.js";
 import { createFields } from "./client.js";
 import { framechartRows } from "./framechart.js";
 import { Timeline } from "./timeline.js";
@@ -92,6 +92,42 @@ export function Surface(props: SurfaceProps) {
     switch (c.component) {
       case "Text":
         return <Dynamic component={p.insideButton ? "span" : c.variant === "h1" || c.variant === "h2" ? c.variant : "p"} data-variant={c.variant}>{dyn(c.text)}</Dynamic>;
+      case "Divider": return <hr />;
+      case "Icon": return <ActionIcon name={c.icon} />;
+      case "Link": return <a href={dyn(c.url)} target="_blank" rel="noopener noreferrer">{dyn(c.label)}</a>;
+      case "Audio": return <audio controls preload="none" src={dyn(c.url)} />;
+      case "Video": return <video controls preload="none" src={dyn(c.url)} />;
+      case "List":
+        return <ul><For each={pointerValue(surface().data, c.items.path) as ListItem[]}>{row =>
+          <li><span>{row.label}</span> <strong>{row.value}</strong><small>{row.description}</small></li>}</For></ul>;
+      case "Location": {
+        const place = pointerValue(surface().data, c.position.path) as MapPosition;
+        const coords = encodeURIComponent(place.latitude + ", " + place.longitude);
+        return <div class="noeti-column"><strong>{place.name}</strong><span>{place.address}</span>
+          <a href={"https://www.google.com/maps/search/?api=1&query=" + coords} target="_blank" rel="noopener noreferrer">Open map</a></div>;
+      }
+      case "Contacts":
+        return <For each={pointerValue(surface().data, c.contacts.path) as Contact[]}>{person => {
+          const phone = person.phone?.replace(/[ ()-]/g, "");
+          return <address class="noeti-column"><strong>{person.name}</strong>{person.organization}
+            <Show when={phone && /^\+?\d+$/.test(phone)} fallback={<span>{person.phone}</span>}><a href={"tel:" + phone}>{person.phone}</a></Show>
+            <Show when={person.email && /^[\w.+-]+@[\w.-]+$/.test(person.email)} fallback={<span>{person.email}</span>}><a href={"mailto:" + person.email}>{person.email}</a></Show>
+            {person.address}<Show when={person.url}><a href={person.url} target="_blank" rel="noopener noreferrer">{person.url}</a></Show>
+          </address>;
+        }}</For>;
+      case "Carousel": {
+        const path = c.value?.path;
+        return <fieldset><legend>{dyn(c.label)}</legend><small>{dyn(c.description)}</small>
+          <div class="noeti-carousel"><For each={cardOptions(pointerValue(surface().data, c.options.path))}>{card =>
+            <article class="noeti-card">
+              <Show when={card.image}>{url => <SafeImage url={url()} alt={card.label} allow={props.allowImage} />}</Show>
+              <Show when={card.video}><video controls preload="none" src={card.video} aria-label={card.label} /></Show>
+              <Show when={path}>{key => <button type="button" disabled={disabled() || card.disabled} aria-pressed={fields()[key()] === card.value}
+                onClick={() => { edit(key(), card.value); if (c.action) void submit(c.id); }}>{card.label}</button>}</Show>
+              <Show when={card.url}><a href={card.url} target="_blank" rel="noopener noreferrer">{path ? "Open link" : card.label}</a></Show>
+              <small>{card.description}</small><Show when={card.badge}><span part="tag">{card.badge}</span></Show>
+            </article>}</For></div></fieldset>;
+      }
       case "Image":
         return <SafeImage url={dyn(c.url)} alt={dyn(c.alt)} size={c.size} fit={c.fit} aspect={c.aspect} allow={props.allowImage} />;
       case "Badge":
@@ -117,6 +153,7 @@ export function Surface(props: SurfaceProps) {
             props.onSelectedFrameChange?.(c.id, key);
           }} />;
       }
+      case "DateTimePicker":
       case "TextField":
       case "NumberField": {
         const name = id + "-" + c.id;
@@ -129,7 +166,7 @@ export function Surface(props: SurfaceProps) {
           <Show when={description}><small id={name + "-description"}>{description}</small></Show>
           <Show when={c.component === "TextField" && c.variant === "longText"} fallback={
             <input id={name} aria-label={label} aria-describedby={description ? name + "-description" : undefined} required={c.required}
-              type={c.component === "NumberField" ? "number" : "text"} step="any" disabled={disabled()}
+              type={c.component === "DateTimePicker" ? c.variant === "datetime" ? "datetime-local" : c.variant ?? "date" : c.component === "NumberField" ? "number" : "text"} step={c.component === "NumberField" ? "any" : undefined} disabled={disabled()}
               placeholder={c.component === "TextField" ? dyn(c.placeholder) : undefined} value={c.component === "NumberField" ? initialNumber : String(fields()[path] ?? "")}
               onInput={(event) => {
                 const input = event.currentTarget.value;

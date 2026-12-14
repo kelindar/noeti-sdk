@@ -30,6 +30,9 @@ try {
     await page.getByRole("button", { name: "10:00 AM" }).click();
     await page.getByRole("button", { name: "Confirm", exact: true }).click();
     assert.equal(await page.locator("#host").textContent(), "Confirmed");
+    await page.goto(base + "/examples/browser/?mode=" + mode + "&carousel");
+    await page.getByRole("button", { name: "Reply buttons" }).click();
+    assert.deepEqual(JSON.parse(await page.locator("output").textContent()).context, { id: "second" });
     assert.deepEqual(errors, []);
     await page.close();
   }

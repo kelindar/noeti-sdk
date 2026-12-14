@@ -11,4 +11,4 @@ python .github/scripts/export-ui-catalog.py ../noeti-sdk/catalog --check
 
 The SDK test suite runs the same conformance file as Noeti and verifies the export checksums.
 
-A v4 client supports saved v2, v3 and v4 Widgets. Noeti's current AG-UI transport streams items with the requested catalog ID. The client refreshes the authoritative transcript after completion or replay to load earlier pinned items. Each saved item retains its catalog and action source.
+Use `https://noeti.dev/catalog/chat/v1` for all Widgets. The SDK package version and A2UI envelope version are independent of the catalog ID. Recreate development data using experimental catalog IDs.

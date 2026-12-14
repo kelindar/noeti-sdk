@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import fixtures from "../catalog/conformance.json";
-import catalog from "../catalog/v4.json";
+import catalog from "../catalog/v1.json";
 import manifest from "../catalog/manifest.json";
 import { actionValues, uiItem, type Component } from "./catalog.js";
 

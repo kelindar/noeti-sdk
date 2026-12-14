@@ -21,7 +21,6 @@ export type Fetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Re
 export type AGUITurn = {
   endpoint: string;
   fetch?: Fetch;
-  catalogSupport?: typeof chatCatalogSupport | { format: "a2ui"; version: "0.9.1"; catalogId: string };
   threadID: string;
   model?: string;
   requestID: string;
@@ -58,7 +57,7 @@ export async function runAGUITurn(turn: AGUITurn) {
   const llmux: Record<string, unknown> = {
     target: turn.model,
     previousResponseId: turn.previousResponseID,
-    ui: turn.catalogSupport ?? chatCatalogSupport,
+    ui: chatCatalogSupport,
   };
   if (turn.action) llmux.action = turn.action;
 

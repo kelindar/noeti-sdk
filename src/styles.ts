@@ -1,4 +1,9 @@
 export const styles = `
+.noeti-theme :is(video,audio) { max-width:100%; }
+.noeti-theme fieldset { min-width:0; border:0; margin:0; padding:0; }
+.noeti-theme li small { display:block; }
+.noeti-carousel { display:flex; gap:12px; overflow:auto; scroll-snap-type:x proximity; }
+.noeti-carousel article { flex:0 0 min(85%,18rem); scroll-snap-align:start; display:grid; gap:8px; min-width:0; }
 .noeti-theme {
   color: var(--noeti-text, CanvasText);
   font: var(--noeti-font, inherit);

@@ -1,58 +1,18 @@
 [
   {
-    "name": "v2 text",
+    "name": "text",
     "valid": true,
     "surface": {
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v2",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v2"
-          }
-        },
-        {
-          "version": "v0.9.1",
-          "updateComponents": {
-            "surfaceId": "s",
-            "components": [
-              {
-                "id": "root",
-                "component": "Text",
-                "text": "Ready"
-              }
-            ]
-          }
-        },
-        {
-          "version": "v0.9.1",
-          "updateDataModel": {
-            "surfaceId": "s",
-            "path": "/",
-            "value": {}
-          }
-        }
-      ]
-    }
-  },
-  {
-    "name": "v3 text",
-    "valid": true,
-    "surface": {
-      "kind": "ui",
-      "format": "a2ui",
-      "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v3",
-      "payload": [
-        {
-          "version": "v0.9.1",
-          "createSurface": {
-            "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v3"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -86,13 +46,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -335,13 +295,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -506,13 +466,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -557,6 +517,11 @@
                 {
                   "label": "10:00 AM",
                   "value": "slot-10"
+                },
+                {
+                  "value": "slot-11",
+                  "label": "11:00 AM",
+                  "disabled": true
                 }
               ]
             }
@@ -578,6 +543,20 @@
             "slot": "slot-10"
           }
         }
+      },
+      {
+        "valid": false,
+        "action": {
+          "kind": "ui_action",
+          "name": "review",
+          "surfaceId": "s",
+          "sourceComponentId": "root",
+          "sourceResponseId": "resp_test",
+          "sourceItemId": "msg_test",
+          "context": {
+            "slot": "slot-11"
+          }
+        }
       }
     ]
   },
@@ -588,13 +567,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -695,13 +674,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -736,13 +715,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -781,13 +760,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -816,19 +795,19 @@
     }
   },
   {
-    "name": "plain HTTP v4 image",
+    "name": "plain HTTP image",
     "valid": false,
     "surface": {
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -863,13 +842,13 @@
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v4",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v4"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -932,59 +911,19 @@
     }
   },
   {
-    "name": "v3 cannot render Badge",
-    "valid": false,
-    "surface": {
-      "kind": "ui",
-      "format": "a2ui",
-      "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v3",
-      "payload": [
-        {
-          "version": "v0.9.1",
-          "createSurface": {
-            "surfaceId": "s",
-            "catalogId": "https://noeti.dev/catalog/chat/v3"
-          }
-        },
-        {
-          "version": "v0.9.1",
-          "updateComponents": {
-            "surfaceId": "s",
-            "components": [
-              {
-                "id": "root",
-                "component": "Badge",
-                "label": "Ready"
-              }
-            ]
-          }
-        },
-        {
-          "version": "v0.9.1",
-          "updateDataModel": {
-            "surfaceId": "s",
-            "path": "/",
-            "value": {}
-          }
-        }
-      ]
-    }
-  },
-  {
-    "name": "v2 contact form",
+    "name": "contact form",
     "valid": true,
     "surface": {
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v2",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "contact-form",
-            "catalogId": "https://noeti.dev/catalog/chat/v2",
+            "catalogId": "https://noeti.dev/catalog/chat/v1",
             "sendDataModel": false
           }
         },
@@ -1095,19 +1034,19 @@
     ]
   },
   {
-    "name": "v3 quick choice",
+    "name": "quick choice",
     "valid": true,
     "surface": {
       "kind": "ui",
       "format": "a2ui",
       "version": "0.9.1",
-      "catalogId": "https://noeti.dev/catalog/chat/v3",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
       "payload": [
         {
           "version": "v0.9.1",
           "createSurface": {
             "surfaceId": "question",
-            "catalogId": "https://noeti.dev/catalog/chat/v3"
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
@@ -1256,5 +1195,922 @@
       ]
     },
     "actions": []
+  },
+  {
+    "name": "shared text",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Text",
+                "text": {
+                  "path": "/body"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "body": "Your order is ready for pickup."
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared cta_url",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "children": [
+                  "body",
+                  "link"
+                ]
+              },
+              {
+                "id": "body",
+                "component": "Text",
+                "text": {
+                  "path": "/body"
+                }
+              },
+              {
+                "id": "link",
+                "component": "Link",
+                "label": {
+                  "path": "/button"
+                },
+                "url": {
+                  "path": "/url"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "body": "Review your booking details.",
+              "button": "View booking",
+              "url": "https://example.com/booking"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared address",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "children": [
+                  "body",
+                  "street",
+                  "city",
+                  "region",
+                  "postal",
+                  "country",
+                  "submit"
+                ]
+              },
+              {
+                "id": "body",
+                "component": "Text",
+                "text": {
+                  "path": "/body"
+                }
+              },
+              {
+                "id": "street",
+                "component": "TextField",
+                "label": "Street address",
+                "value": {
+                  "path": "/address/street"
+                },
+                "required": true,
+                "variant": "longText"
+              },
+              {
+                "id": "city",
+                "component": "TextField",
+                "label": "City",
+                "value": {
+                  "path": "/address/city"
+                },
+                "required": true
+              },
+              {
+                "id": "region",
+                "component": "TextField",
+                "label": "State or region",
+                "value": {
+                  "path": "/address/region"
+                }
+              },
+              {
+                "id": "postal",
+                "component": "TextField",
+                "label": "Postal code",
+                "value": {
+                  "path": "/address/postalCode"
+                }
+              },
+              {
+                "id": "country",
+                "component": "TextField",
+                "label": "Country",
+                "value": {
+                  "path": "/address/country"
+                },
+                "required": true
+              },
+              {
+                "id": "submit",
+                "component": "Button",
+                "child": "send",
+                "variant": "primary",
+                "action": {
+                  "event": {
+                    "name": "submit",
+                    "context": {
+                      "data": {
+                        "path": "/address"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "send",
+                "component": "Text",
+                "text": "Submit address"
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "body": "Where should we deliver your order?",
+              "address": {
+                "street": "",
+                "city": "",
+                "region": "",
+                "postalCode": "",
+                "country": ""
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared location",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Location",
+                "position": {
+                  "path": "/position"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "position": {
+                "latitude": 51.5007,
+                "longitude": -0.1246
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared contacts",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Contacts",
+                "contacts": {
+                  "path": "/contacts"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "contacts": [
+                {
+                  "name": "Reservations",
+                  "organization": "Example Hotel",
+                  "email": "reservations@example.com",
+                  "phone": "+1 202 555 0142"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared image",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "children": [
+                  "media",
+                  "caption"
+                ]
+              },
+              {
+                "id": "media",
+                "component": "Image",
+                "url": {
+                  "path": "/url"
+                },
+                "alt": "Shared image"
+              },
+              {
+                "id": "caption",
+                "component": "Text",
+                "variant": "caption",
+                "text": {
+                  "path": "/caption"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "url": "https://noeti.dev/console/widget-examples/whatsapp-list.png",
+              "caption": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared video",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "children": [
+                  "media",
+                  "caption"
+                ]
+              },
+              {
+                "id": "media",
+                "component": "Video",
+                "url": {
+                  "path": "/url"
+                }
+              },
+              {
+                "id": "caption",
+                "component": "Text",
+                "variant": "caption",
+                "text": {
+                  "path": "/caption"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "url": "https://example.com/clip.mp4",
+              "caption": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared audio",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Audio",
+                "url": {
+                  "path": "/url"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "url": "https://example.com/clip.mp3"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared document",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "children": [
+                  "media",
+                  "caption"
+                ]
+              },
+              {
+                "id": "media",
+                "component": "Link",
+                "label": {
+                  "path": "/filename"
+                },
+                "url": {
+                  "path": "/url"
+                }
+              },
+              {
+                "id": "caption",
+                "component": "Text",
+                "variant": "caption",
+                "text": {
+                  "path": "/caption"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "url": "https://example.com/document.pdf",
+              "filename": "Open document",
+              "caption": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared sticker",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Image",
+                "url": {
+                  "path": "/url"
+                },
+                "alt": "Sticker"
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "url": "https://noeti.dev/console/widget-examples/whatsapp-list.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared carousel",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "message",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "message",
+            "components": [
+              {
+                "id": "root",
+                "component": "Carousel",
+                "label": {
+                  "path": "/body"
+                },
+                "value": {
+                  "path": "/selected"
+                },
+                "options": {
+                  "path": "/options"
+                },
+                "required": true,
+                "action": {
+                  "event": {
+                    "name": "select",
+                    "context": {
+                      "id": {
+                        "path": "/selected"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "message",
+            "path": "/",
+            "value": {
+              "body": "Choose a menu style",
+              "selected": "",
+              "options": [
+                {
+                  "value": "first",
+                  "label": "List",
+                  "image": "https://noeti.dev/console/widget-examples/whatsapp-list.png"
+                },
+                {
+                  "value": "second",
+                  "label": "Reply buttons",
+                  "image": "https://noeti.dev/console/widget-examples/whatsapp-reply-buttons.png"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "actions": [
+      {
+        "valid": true,
+        "action": {
+          "kind": "ui_action",
+          "name": "select",
+          "surfaceId": "message",
+          "sourceComponentId": "root",
+          "sourceResponseId": "resp_test",
+          "sourceItemId": "msg_test",
+          "context": {
+            "id": "second"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "shared list",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "list_menu",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "list_menu",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "gap": "sm",
+                "children": [
+                  "question",
+                  "choices"
+                ]
+              },
+              {
+                "id": "question",
+                "component": "Text",
+                "variant": "body",
+                "text": {
+                  "path": "/question"
+                }
+              },
+              {
+                "id": "choices",
+                "component": "Choice",
+                "label": {
+                  "path": "/question"
+                },
+                "value": {
+                  "path": "/selected"
+                },
+                "options": {
+                  "path": "/options"
+                },
+                "required": true,
+                "action": {
+                  "event": {
+                    "name": "select",
+                    "context": {
+                      "id": {
+                        "path": "/selected"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "list_menu",
+            "path": "/",
+            "value": {
+              "question": "Choose an option",
+              "options": [
+                {
+                  "value": "first",
+                  "label": "First option",
+                  "description": "Example choice"
+                },
+                {
+                  "value": "second",
+                  "label": "Second option"
+                }
+              ],
+              "selected": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "shared reply_buttons",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "list_menu",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "list_menu",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "gap": "sm",
+                "children": [
+                  "question",
+                  "choices"
+                ]
+              },
+              {
+                "id": "question",
+                "component": "Text",
+                "variant": "body",
+                "text": {
+                  "path": "/question"
+                }
+              },
+              {
+                "id": "choices",
+                "component": "Choice",
+                "label": {
+                  "path": "/question"
+                },
+                "value": {
+                  "path": "/selected"
+                },
+                "options": {
+                  "path": "/options"
+                },
+                "required": true,
+                "action": {
+                  "event": {
+                    "name": "select",
+                    "context": {
+                      "id": {
+                        "path": "/selected"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "list_menu",
+            "path": "/",
+            "value": {
+              "question": "Choose an option",
+              "options": [
+                {
+                  "value": "first",
+                  "label": "First option",
+                  "description": "Example choice"
+                },
+                {
+                  "value": "second",
+                  "label": "Second option"
+                }
+              ],
+              "selected": ""
+            }
+          }
+        }
+      ]
+    }
   }
 ]

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://noeti.dev/catalog/chat/v3",
+  "$id": "https://noeti.dev/catalog/chat/v1",
   "title": "Noeti chat catalog",
   "description": "The fixed A2UI 0.9.1 catalog used by Noeti chat.",
-  "catalogId": "https://noeti.dev/catalog/chat/v3",
+  "catalogId": "https://noeti.dev/catalog/chat/v1",
   "components": {
     "Text": {
       "type": "object",
@@ -81,9 +81,42 @@
         "value": { "$ref": "#/$defs/DataBinding", "description": "The selected string value; an empty string means no selection." },
         "options": { "$ref": "#/$defs/DataBinding", "description": "An ordered array of 1 to 128 ChoiceOption values. Option values must be unique." },
         "required": { "type": "boolean", "default": false, "description": "Require a selection before submitting an action." },
-        "action": { "$ref": "#/$defs/Action", "description": "Optional event dispatched immediately after activation." }
+        "action": { "$ref": "#/$defs/Action", "description": "Optional event dispatched immediately after activation." },
+        "presentation": { "enum": ["list", "card", "chips"], "description": "Layout for the available choices." }
       },
       "required": ["id", "component", "label", "value", "options"],
+      "additionalProperties": false
+    },
+    "MultiSelect": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "MultiSelect" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The accessible name of the choice list." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance displayed below the choice label." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "An array of unique enabled values in option order." },
+        "required": { "type": "boolean", "default": false, "description": "Require a selection before submitting an action." },
+        "options": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/ChoiceOption" }, "minItems": 1, "maxItems": 128}, { "$ref": "#/$defs/DataBinding" }], "description": "Choices, supplied inline or through a data binding." },
+        "min": { "type": "integer", "minimum": 0, "maximum": 128, "description": "Minimum number of selections." },
+        "max": { "type": "integer", "minimum": 0, "maximum": 128, "description": "Maximum number of selections." }
+      },
+      "required": ["id", "component", "label", "options", "value"],
+      "additionalProperties": false
+    },
+    "Carousel": {
+      "type": "object",
+      "description": "Scrollable media cards. Bind a value for selection or omit it to open each card's URL.",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Carousel" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The accessible name of the carousel." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance displayed below the carousel label." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "The selected string value; an empty string means no selection." },
+        "options": { "$ref": "#/$defs/DataBinding", "description": "An ordered array of 2 to 10 cards with unique value, label, exactly one HTTPS image or video, and optional description, badge, disabled and HTTPS url." },
+        "required": { "type": "boolean", "default": false, "description": "Require a selection before submitting an action." },
+        "action": { "$ref": "#/$defs/Action", "description": "Optional event dispatched immediately after activation." }
+      },
+      "required": ["id", "component", "label", "options"],
       "additionalProperties": false
     },
     "ChoicePicker": {
@@ -94,21 +127,7 @@
         "label": { "$ref": "#/$defs/DynamicString", "description": "The field label, written directly or read from sample data." },
         "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance for this field, written directly or read from sample data." },
         "value": { "$ref": "#/$defs/DataBinding", "description": "The data path this field reads and updates." },
-        "options": {
-          "description": "The choices shown in the list, each with a label and submitted value.",
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 128,
-          "items": {
-            "type": "object",
-            "properties": {
-              "label": { "type": "string", "minLength": 1 },
-              "value": { "type": "string", "minLength": 1 }
-            },
-            "required": ["label", "value"],
-            "additionalProperties": false
-          }
-        },
+        "options": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/ChoiceOption" }, "minItems": 1, "maxItems": 128}, { "$ref": "#/$defs/DataBinding" }], "description": "Choices, supplied inline or through a data binding." },
         "required": { "type": "boolean", "default": false, "description": "Require a value before submitting the form." }
       },
       "required": ["id", "component", "label", "value", "options"],
@@ -155,14 +174,110 @@
       "required": ["id", "component", "child", "action"],
       "additionalProperties": false
     },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Location" },
+        "position": { "$ref": "#/$defs/DataBinding", "description": "Coordinates (latitude and longitude) and optional name and address." }
+      },
+      "required": ["id", "component", "position"],
+      "additionalProperties": false
+    },
+    "Contacts": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Contacts" },
+        "contacts": { "$ref": "#/$defs/DataBinding", "description": "1 to 20 contacts with name, optional organization and at least one phone, email, address or HTTPS url." }
+      },
+      "required": ["id", "component", "contacts"],
+      "additionalProperties": false
+    },
+    "DateTimePicker": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "DateTimePicker" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The field label." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance below the field." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "Local date (YYYY-MM-DD), time (HH:mm) or both (YYYY-MM-DDTHH:mm)." },
+        "variant": { "enum": ["date", "time", "datetime"], "default": "date", "description": "Choose a date, a time or both." },
+        "required": { "type": "boolean", "default": false, "description": "Require a value before submitting." }
+      },
+      "required": ["id", "component", "label", "value"],
+      "additionalProperties": false
+    },
+    "List": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "List" },
+        "items": { "$ref": "#/$defs/DataBinding", "description": "An array of 1 to 128 rows with a label and optional description and value strings." }
+      },
+      "required": ["id", "component", "items"],
+      "additionalProperties": false
+    },
+    "Divider": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Divider" }
+      },
+      "required": ["id", "component"],
+      "additionalProperties": false
+    },
+    "Icon": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Icon" },
+        "icon": { "enum": ["arrow-right", "check", "send", "send-horizontal", "download", "plus", "mail", "external-link", "x"], "description": "The icon to display." }
+      },
+      "required": ["id", "component", "icon"],
+      "additionalProperties": false
+    },
+    "Link": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Link" },
+        "url": { "$ref": "#/$defs/DynamicString", "description": "An absolute HTTPS URL." },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The visible link text." }
+      },
+      "required": ["id", "component", "url", "label"],
+      "additionalProperties": false
+    },
+    "Audio": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Audio" },
+        "url": { "$ref": "#/$defs/DynamicString", "description": "An absolute HTTPS URL." }
+      },
+      "required": ["id", "component", "url"],
+      "additionalProperties": false
+    },
+    "Video": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Video" },
+        "url": { "$ref": "#/$defs/DynamicString", "description": "An absolute HTTPS URL." }
+      },
+      "required": ["id", "component", "url"],
+      "additionalProperties": false
+    },
     "Image": {
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/ComponentID" },
         "component": { "const": "Image" },
         "url": { "$ref": "#/$defs/DynamicString", "description": "The image URL, written directly or read from sample data." },
-        "alt": { "$ref": "#/$defs/DynamicString", "description": "Alternative text, written directly or read from sample data; empty for decorative images." },
-        "size": { "enum": ["icon"], "description": "Render a compact 32px application logo instead of a full-width image." }
+        "alt": { "$ref": "#/$defs/DynamicString", "description": "Describe the image for people who cannot see it." },
+        "size": { "enum": ["icon", "thumbnail", "full"], "description": "Display size of the image." },
+        "fit": { "enum": ["contain", "cover"], "description": "Fit the image inside its frame or crop it to fill." },
+        "aspect": { "enum": ["1:1", "4:3", "16:9"], "description": "Width-to-height ratio of the image." }
       },
       "required": ["id", "component", "url", "alt"],
       "additionalProperties": false
@@ -177,6 +292,36 @@
         "unit": { "type": "string", "maxLength": 16, "description": "Optional unit shared by every frame start and end value; values are plain numbers when omitted." }
       },
       "required": ["id", "component", "rows"],
+      "additionalProperties": false
+    },
+    "DatePicker": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "DatePicker" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The accessible name of the choice list." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance displayed below the choice label." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "The selected string value; an empty string means no selection." },
+        "required": { "type": "boolean", "default": false, "description": "Require a selection before submitting an action." },
+        "dates": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/DateOption" }, "minItems": 1, "maxItems": 128}, { "$ref": "#/$defs/DataBinding" }], "description": "Available calendar dates and their disabled states." },
+        "min": { "$ref": "#/$defs/DynamicString", "description": "Earliest selectable date." },
+        "max": { "$ref": "#/$defs/DynamicString", "description": "Latest selectable date." },
+        "timeZone": { "$ref": "#/$defs/DynamicString", "description": "IANA time zone for the calendar." },
+        "presentation": { "enum": ["calendar", "strip"], "description": "Show a calendar or a strip of dates." },
+        "action": { "$ref": "#/$defs/Action", "description": "Submit the selected date immediately." }
+      },
+      "required": ["id", "component", "label", "value"],
+      "additionalProperties": false
+    },
+    "Badge": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Badge" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "Short text displayed on the badge." },
+        "tone": { "enum": ["neutral", "info", "success", "warning", "danger"], "description": "Semantic color of the badge." }
+      },
+      "required": ["id", "component", "label"],
       "additionalProperties": false
     }
   },
@@ -203,7 +348,9 @@
         "label": { "type": "string", "minLength": 1, "pattern": "\\S" },
         "description": { "type": "string" },
         "badge": { "type": "string" },
-        "disabled": { "type": "boolean" }
+        "disabled": { "type": "boolean" },
+        "image": { "$ref": "#/$defs/ImageSpec" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/BadgeSpec" }, "minItems": 0, "maxItems": 4}
       },
       "required": ["value", "label"],
       "additionalProperties": false
@@ -244,6 +391,7 @@
             "name": { "type": "string", "minLength": 1, "maxLength": 64 },
             "context": {
               "type": "object",
+              "description": "Bind a value or an object whose direct properties are all bound to text fields to submit them together.",
               "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/DynamicString" }, { "type": "number" }, { "type": "boolean" }] }
             }
           },
@@ -266,10 +414,53 @@
         { "$ref": "#/components/NumberField" },
         { "$ref": "#/components/CheckBox" },
         { "$ref": "#/components/Button" },
+        { "$ref": "#/components/Carousel" },
+        { "$ref": "#/components/Location" },
+        { "$ref": "#/components/Contacts" },
+        { "$ref": "#/components/MultiSelect" },
+        { "$ref": "#/components/DateTimePicker" },
+        { "$ref": "#/components/List" },
+        { "$ref": "#/components/Divider" },
+        { "$ref": "#/components/Icon" },
+        { "$ref": "#/components/Link" },
+        { "$ref": "#/components/Audio" },
+        { "$ref": "#/components/Video" },
         { "$ref": "#/components/Image" },
-        { "$ref": "#/components/Framechart" }
+        { "$ref": "#/components/Framechart" },
+        { "$ref": "#/components/DatePicker" },
+        { "$ref": "#/components/Badge" }
       ],
       "discriminator": { "propertyName": "component" }
+    },
+    "ImageSpec": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "minLength": 1},
+        "alt": { "type": "string", "minLength": 1},
+        "size": { "enum": ["icon", "thumbnail", "full"]},
+        "fit": { "enum": ["contain", "cover"]},
+        "aspect": { "enum": ["1:1", "4:3", "16:9"]}
+      },
+      "required": ["url", "alt"],
+      "additionalProperties": false
+    },
+    "BadgeSpec": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "\\S" },
+        "tone": { "enum": ["neutral", "info", "success", "warning", "danger"]}
+      },
+      "required": ["label"],
+      "additionalProperties": false
+    },
+    "DateOption": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string", "format": "date" },
+        "disabled": { "type": "boolean" }
+      },
+      "required": ["value"],
+      "additionalProperties": false
     }
   }
 }

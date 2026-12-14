@@ -112,9 +112,7 @@ Widget images only load from same-origin policy by default. A host can provide `
 
 | Catalog | SDK |
 | --- | --- |
-| v2 | Saved Widgets and supported actions |
-| v3 | Saved Widgets and supported actions |
-| v4 | Rich choices, multi-select, dates, badges and confirmation flows |
+| v1 | All 25 controls, including media, carousels, choices, dates and review actions |
 
 The SDK uses the restricted A2UI 0.9.1 envelope and keeps unknown history inert. Noeti owns the catalog and validates submitted actions. This repository records the exported catalog and fixtures under `catalog/`. When upgrading Noeti or the SDK, run conformance tests against the selected snapshot before enabling a newer catalog.
 
