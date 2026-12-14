@@ -2,6 +2,16 @@ export const styles = `
 .noeti-theme :is(video,audio) { max-width:100%; }
 .noeti-theme fieldset { min-width:0; border:0; margin:0; padding:0; }
 .noeti-theme li small { display:block; }
+.noeti-info, .noeti-link, .noeti-carousel :is(button,a) { overflow-wrap:anywhere; white-space:normal; font-style:normal; }
+.noeti-info { max-inline-size:20rem; }
+.noeti-info :is(header,a), .noeti-link { display:flex; gap:.6em; align-items:center; min-height:2.5rem; }
+.noeti-info small { display:block; color:var(--noeti-muted); }
+.noeti-info b { display:grid; place-items:center; border-radius:50%; background:var(--noeti-line); width:2.5rem; height:2.5rem; }
+.noeti-link { justify-content:center; border:1px solid var(--noeti-line); border-radius:var(--noeti-round); padding:.5em; }
+.noeti-theme .noeti-replies { border:1px solid var(--noeti-line); border-radius:var(--noeti-round); gap:0; max-inline-size:20rem; }
+.noeti-replies legend { float:left; padding:1em; }
+.noeti-replies .noeti-option { border:0; border-top:1px solid var(--noeti-line); border-radius:0; justify-content:center; min-height:2.5rem; text-align:center; }
+.noeti-theme .noeti-link:hover, .noeti-info a:hover, .noeti-replies button:enabled:hover { background:var(--noeti-line); }
 .noeti-carousel { display:flex; gap:12px; overflow:auto; scroll-snap-type:x proximity; }
 .noeti-carousel article { flex:0 0 min(85%,18rem); scroll-snap-align:start; display:grid; gap:8px; min-width:0; }
 .noeti-theme {

@@ -94,7 +94,9 @@ export function Surface(props: SurfaceProps) {
         return <Dynamic component={p.insideButton ? "span" : c.variant === "h1" || c.variant === "h2" ? c.variant : "p"} data-variant={c.variant}>{dyn(c.text)}</Dynamic>;
       case "Divider": return <hr />;
       case "Icon": return <ActionIcon name={c.icon} />;
-      case "Link": return <a href={dyn(c.url)} target="_blank" rel="noopener noreferrer">{dyn(c.label)}</a>;
+      case "Link": return <a class="noeti-link" href={dyn(c.url)} target="_blank" rel="noopener noreferrer">
+        <Show when={typeof c.label !== "string" && c.label.path === "/filename"}><ActionIcon name="download" /></Show>
+        {dyn(c.label) || "Open document"}<ActionIcon name="external-link" /></a>;
       case "Audio": return <audio controls preload="none" src={dyn(c.url)} />;
       case "Video": return <video controls preload="none" src={dyn(c.url)} />;
       case "List":
@@ -102,17 +104,19 @@ export function Surface(props: SurfaceProps) {
           <li><span>{row.label}</span> <strong>{row.value}</strong><small>{row.description}</small></li>}</For></ul>;
       case "Location": {
         const place = pointerValue(surface().data, c.position.path) as MapPosition;
-        const coords = encodeURIComponent(place.latitude + ", " + place.longitude);
-        return <div class="noeti-column"><strong>{place.name}</strong><span>{place.address}</span>
-          <a href={"https://www.google.com/maps/search/?api=1&query=" + coords} target="_blank" rel="noopener noreferrer">Open map</a></div>;
+        const coords = place.latitude + ", " + place.longitude;
+        return <div class="noeti-column noeti-card noeti-info">
+          <strong>{place.name ?? place.address ?? "Pinned location"}</strong><span>{place.name && place.address || coords}</span>
+          <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(coords)} target="_blank" rel="noopener noreferrer">Open map <ActionIcon name="external-link" /></a></div>;
       }
       case "Contacts":
         return <For each={pointerValue(surface().data, c.contacts.path) as Contact[]}>{person => {
-          const phone = person.phone?.replace(/[ ()-]/g, "");
-          return <address class="noeti-column"><strong>{person.name}</strong>{person.organization}
+          const phone = person.phone?.replace(/[ ().-]/g, "");
+          return <address class="noeti-column noeti-card noeti-info">
+            <header><b aria-hidden="true">{person.name.trim().slice(0,1)}</b><div><strong>{person.name}</strong><small>{person.organization}</small></div></header>
             <Show when={phone && /^\+?\d+$/.test(phone)} fallback={<span>{person.phone}</span>}><a href={"tel:" + phone}>{person.phone}</a></Show>
-            <Show when={person.email && /^[\w.+-]+@[\w.-]+$/.test(person.email)} fallback={<span>{person.email}</span>}><a href={"mailto:" + person.email}>{person.email}</a></Show>
-            {person.address}<Show when={person.url}><a href={person.url} target="_blank" rel="noopener noreferrer">{person.url}</a></Show>
+            <Show when={person.email && /^[\w.+-]+@[\w.-]+$/.test(person.email)} fallback={<span>{person.email}</span>}><a href={"mailto:" + person.email}><ActionIcon name="mail" />{person.email}</a></Show>
+            {person.address}<Show when={person.url}><a href={person.url} target="_blank" rel="noopener noreferrer"><ActionIcon name="external-link" />{person.url}</a></Show>
           </address>;
         }}</For>;
       case "Carousel": {
@@ -124,7 +128,7 @@ export function Surface(props: SurfaceProps) {
               <Show when={card.video}><video controls preload="none" src={card.video} aria-label={card.label} /></Show>
               <Show when={path}>{key => <button type="button" disabled={disabled() || card.disabled} aria-pressed={fields()[key()] === card.value}
                 onClick={() => { edit(key(), card.value); if (c.action) void submit(c.id); }}>{card.label}</button>}</Show>
-              <Show when={card.url}><a href={card.url} target="_blank" rel="noopener noreferrer">{path ? "Open link" : card.label}</a></Show>
+              <Show when={card.url}><a class="noeti-link" aria-disabled={card.disabled} href={card.disabled ? undefined : card.url} target="_blank" rel="noopener noreferrer">{path ? "Open link" : card.label}</a></Show>
               <small>{card.description}</small><Show when={card.badge}><span part="tag">{card.badge}</span></Show>
             </article>}</For></div></fieldset>;
       }
@@ -207,7 +211,7 @@ export function Surface(props: SurfaceProps) {
           else picked.add(option.value);
           edit(path, options().map((option) => option.value).filter((value) => picked.has(value)));
         }
-        return <fieldset disabled={disabled()} class="noeti-choices" data-presentation={c.component === "Choice" ? c.presentation : "list"}>
+        return <fieldset disabled={disabled()} class="noeti-choices" classList={{"noeti-replies": c.id === "root" && c.component === "Choice" && !!c.action && !c.presentation && options().length <= 3}} data-presentation={c.component === "Choice" ? c.presentation : "list"}>
           <legend>{dyn(c.label)}</legend>
           <Show when={dyn(c.description)}><small>{dyn(c.description)}</small></Show>
           <For each={options()}>{(option) => <button type="button" class="noeti-option" part="option"

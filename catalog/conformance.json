@@ -1530,7 +1530,7 @@
               "contacts": [
                 {
                   "name": "Reservations",
-                  "organization": "Example Hotel",
+                  "organization": "Market Street Café",
                   "email": "reservations@example.com",
                   "phone": "+1 202 555 0142"
                 }
@@ -1600,7 +1600,7 @@
             "surfaceId": "message",
             "path": "/",
             "value": {
-              "url": "https://noeti.dev/console/widget-examples/whatsapp-list.png",
+              "url": "https://noeti.dev/assets/pasta.jpg",
               "caption": ""
             }
           }
@@ -1779,7 +1779,7 @@
             "surfaceId": "message",
             "path": "/",
             "value": {
-              "url": "https://example.com/document.pdf",
+              "url": "https://noeti.dev/console/widget-examples/menu.pdf",
               "filename": "Open document",
               "caption": ""
             }
@@ -1826,7 +1826,7 @@
             "surfaceId": "message",
             "path": "/",
             "value": {
-              "url": "https://noeti.dev/console/widget-examples/whatsapp-list.png"
+              "url": "https://noeti.dev/console/widget-examples/chef.webp"
             }
           }
         }
@@ -1887,18 +1887,18 @@
             "surfaceId": "message",
             "path": "/",
             "value": {
-              "body": "Choose a menu style",
+              "body": "What would you like for lunch?",
               "selected": "",
               "options": [
                 {
-                  "value": "first",
-                  "label": "List",
-                  "image": "https://noeti.dev/console/widget-examples/whatsapp-list.png"
+                  "value": "pasta",
+                  "label": "Garden fusilli",
+                  "image": "https://noeti.dev/assets/pasta.jpg"
                 },
                 {
-                  "value": "second",
-                  "label": "Reply buttons",
-                  "image": "https://noeti.dev/console/widget-examples/whatsapp-reply-buttons.png"
+                  "value": "salad",
+                  "label": "Garden salad",
+                  "image": "https://noeti.dev/assets/salad.jpg"
                 }
               ]
             }
@@ -1917,7 +1917,7 @@
           "sourceResponseId": "resp_test",
           "sourceItemId": "msg_test",
           "context": {
-            "id": "second"
+            "id": "salad"
           }
         }
       }
@@ -2030,39 +2030,17 @@
         {
           "version": "v0.9.1",
           "createSurface": {
-            "surfaceId": "list_menu",
+            "surfaceId": "reply_buttons",
             "catalogId": "https://noeti.dev/catalog/chat/v1"
           }
         },
         {
           "version": "v0.9.1",
           "updateComponents": {
-            "surfaceId": "list_menu",
+            "surfaceId": "reply_buttons",
             "components": [
               {
                 "id": "root",
-                "component": "Card",
-                "child": "content"
-              },
-              {
-                "id": "content",
-                "component": "Column",
-                "gap": "sm",
-                "children": [
-                  "question",
-                  "choices"
-                ]
-              },
-              {
-                "id": "question",
-                "component": "Text",
-                "variant": "body",
-                "text": {
-                  "path": "/question"
-                }
-              },
-              {
-                "id": "choices",
                 "component": "Choice",
                 "label": {
                   "path": "/question"
@@ -2091,19 +2069,18 @@
         {
           "version": "v0.9.1",
           "updateDataModel": {
-            "surfaceId": "list_menu",
+            "surfaceId": "reply_buttons",
             "path": "/",
             "value": {
-              "question": "Choose an option",
+              "question": "Would you like to keep your reservation?",
               "options": [
                 {
-                  "value": "first",
-                  "label": "First option",
-                  "description": "Example choice"
+                  "value": "keep",
+                  "label": "Yes, keep it"
                 },
                 {
-                  "value": "second",
-                  "label": "Second option"
+                  "value": "cancel",
+                  "label": "Cancel reservation"
                 }
               ],
               "selected": ""
