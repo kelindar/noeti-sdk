@@ -1,0 +1,1 @@
+Run `bun install --frozen-lockfile` and `bun run build` in the SDK root. From `go/` set the four environment variables documented in `example/main.go` and run `go run ./example`. Open http://127.0.0.1:8089 and sign in as `demo`. This local fixture maps a single authenticated user to a fixed subject. Production hosts must resolve each session independently.

@@ -1,0 +1,306 @@
+import { createEffect, createMemo, createResource, createSignal, createUniqueId, For, Match, on, onCleanup, Show, Switch, untrack, type JSX } from "solid-js";
+import { Dynamic } from "solid-js/web";
+import { actionValues, datesFor, pointerValue, optionsFor, type ChoiceOption, type Component, type UIAction, type UIItem } from "./catalog.js";
+import { createFields } from "./client.js";
+import { framechartRows } from "./framechart.js";
+import { Timeline } from "./timeline.js";
+import { styles } from "./styles.js";
+
+type Fields = Readonly<Record<string, unknown>>;
+type Cleanup = () => void;
+export type SurfaceProps = {
+  item: UIItem;
+  actionable?: boolean;
+  submitting?: boolean;
+  fields?: Fields;
+  onFieldsChange?: (fields: Fields) => void;
+  onAction?: (action: UIAction) => void | Promise<void>;
+  selectedId?: string;
+  onSelect?: (componentId: string) => void;
+  canNavigate?: (urn: string) => boolean;
+  onNavigate?: (urn: string) => void;
+  mountConnection?: (node: HTMLElement, action: UIAction, label: string, fullWidth: boolean, disabled: boolean, submit: () => void) => Cleanup | void;
+  selectedFrames?: Record<string, string | undefined>;
+  onSelectedFrameChange?: (id: string, key?: string) => void;
+  allowImage?: (url: URL) => boolean;
+};
+
+export function Surface(props: SurfaceProps) {
+  const [localFields, updateFields] = createSignal<Fields>({});
+  const [active, setActive] = createSignal(false);
+  const [failed, setFailed] = createSignal(false);
+  const [selected, select] = createSignal<Record<string, string | undefined>>({});
+  const id = createUniqueId();
+  createEffect(on(() => props.item.sourceResponseId + "/" + props.item.sourceItemId, () => {
+    updateFields({});
+    select({});
+    setFailed(false);
+  }, { defer: true }));
+  const surface = () => props.item.surface;
+  const fields = createMemo(() => ({ ...createFields(surface()), ...props.fields, ...localFields() }));
+  const disabled = () => !props.actionable || props.submitting || active() || !!props.onSelect;
+  const dyn = (value: string | { path: string } | undefined) => {
+    const data = typeof value === "object" ? pointerValue(surface().data, value.path) : value;
+    return typeof data === "string" ? data : "";
+  };
+  const edit = (path: string, value: unknown) => {
+    const changed = { ...fields(), [path]: value };
+    updateFields(changed);
+    props.onFieldsChange?.(changed);
+  };
+  const action = (componentId: string): UIAction | undefined => {
+    const payload = actionValues(surface(), componentId, fields());
+    if (!payload) return;
+    return {
+      ...payload, surfaceId: surface().surfaceId, sourceComponentId: componentId,
+      sourceResponseId: props.item.sourceResponseId, sourceItemId: props.item.sourceItemId,
+    };
+  };
+  async function submit(componentId: string) {
+    if (disabled() || !props.onAction) return;
+    const payload = action(componentId);
+    if (!payload) return setFailed(true);
+    setFailed(false);
+    setActive(true);
+    try {
+      await props.onAction(payload);
+    } catch {
+      setFailed(true);
+    } finally {
+      setActive(false);
+    }
+  }
+
+  function Node(p: { componentId: string; insideButton?: boolean }): JSX.Element {
+    const component = () => surface().components.get(p.componentId);
+    return <Show when={component()} keyed>{(value) => {
+      const content = () => <Content component={value} insideButton={p.insideButton} />;
+      if (p.insideButton) return content();
+      return <div data-noeti-component={value.component} data-component-id={value.id} data-selected={props.selectedId === value.id}
+        class="noeti-node">
+        <Show when={props.onSelect} fallback={content()}>
+          <div inert={!(value.component === "Column" || value.component === "Row" || value.component === "Card")}>{content()}</div>
+          <button class="noeti-select" type="button" aria-label={"Select " + value.id} aria-pressed={props.selectedId === value.id}
+            onClick={() => props.onSelect?.(value.id)} />
+        </Show>
+      </div>;
+    }}</Show>;
+  }
+
+  function Content(p: { component: Component; insideButton?: boolean }): JSX.Element {
+    const c = p.component;
+    switch (c.component) {
+      case "Text":
+        return <Dynamic component={p.insideButton ? "span" : c.variant === "h1" || c.variant === "h2" ? c.variant : "p"} data-variant={c.variant}>{dyn(c.text)}</Dynamic>;
+      case "Image":
+        return <SafeImage url={dyn(c.url)} alt={dyn(c.alt)} size={c.size} fit={c.fit} aspect={c.aspect} allow={props.allowImage} />;
+      case "Badge":
+        return <span part="tag" data-tone={c.tone ?? "neutral"}>{dyn(c.label)}</span>;
+      case "Column":
+      case "Row":
+        return <div class={c.component === "Column" ? "noeti-column" : "noeti-row"} data-gap={c.gap} data-align={c.align}
+          data-justify={c.justify} data-distribution={c.component === "Row" ? c.distribution ?? "equal" : undefined}
+          data-wrap={c.component === "Row" ? c.wrap ?? true : undefined}>
+          <For each={c.children}>{(child) => <Node componentId={child} insideButton={p.insideButton} />}</For>
+        </div>;
+      case "Card":
+        return <div class="noeti-card" part="card"><Node componentId={c.child} insideButton={p.insideButton} /></div>;
+      case "Framechart": {
+        const rows = () => {
+          const value = pointerValue(surface().data, c.rows.path);
+          return framechartRows(value) ? value : [];
+        };
+        return <Timeline rows={rows()} label={dyn(c.label)} unit={c.unit}
+          selected={(props.selectedFrames ?? selected())[c.id]}
+          onSelect={(key) => {
+            select({ ...selected(), [c.id]: key });
+            props.onSelectedFrameChange?.(c.id, key);
+          }} />;
+      }
+      case "TextField":
+      case "NumberField": {
+        const name = id + "-" + c.id;
+        const path = c.value.path;
+        const description = dyn(c.description);
+        const label = dyn(c.label);
+        const initialNumber = untrack(() => String(fields()[path] ?? ""));
+        return <div class="noeti-field">
+          <Show when={c.component !== "TextField" || !c.labelHidden}><label for={name}>{label}</label></Show>
+          <Show when={description}><small id={name + "-description"}>{description}</small></Show>
+          <Show when={c.component === "TextField" && c.variant === "longText"} fallback={
+            <input id={name} aria-label={label} aria-describedby={description ? name + "-description" : undefined} required={c.required}
+              type={c.component === "NumberField" ? "number" : "text"} step="any" disabled={disabled()}
+              placeholder={c.component === "TextField" ? dyn(c.placeholder) : undefined} value={c.component === "NumberField" ? initialNumber : String(fields()[path] ?? "")}
+              onInput={(event) => {
+                const input = event.currentTarget.value;
+                edit(path, c.component === "NumberField" ? input === "" ? undefined : Number(input) : input);
+              }} />
+          }><textarea id={name} disabled={disabled()} aria-label={label} aria-describedby={description ? name + "-description" : undefined}
+            required={c.required} placeholder={c.component === "TextField" ? dyn(c.placeholder) : undefined} value={String(fields()[path] ?? "")}
+            onInput={(event) => edit(path, event.currentTarget.value)} /></Show>
+        </div>;
+      }
+      case "CheckBox":
+        return <label class="noeti-check"><input type="checkbox" checked={fields()[c.value.path] === true} disabled={disabled()}
+          onChange={(event) => edit(c.value.path, event.currentTarget.checked)} />{dyn(c.label)}<Show when={dyn(c.description)}><small>{dyn(c.description)}</small></Show></label>;
+      case "ChoicePicker":
+        return <label class="noeti-field">{dyn(c.label)}<small>{dyn(c.description)}</small>
+          <select required={c.required} disabled={disabled()} value={String(fields()[c.value.path] ?? "")}
+            onChange={(event) => edit(c.value.path, event.currentTarget.value)}>
+            <option value="">Choose an option</option>
+            <For each={optionsFor(c.options, surface().data) ?? []}>{(option) => <option value={option.value} disabled={option.disabled}>{option.label}</option>}</For>
+          </select>
+        </label>;
+      case "Choice":
+      case "MultiSelect": {
+        const options = () => optionsFor(c.options, surface().data) ?? [];
+        const path = c.value.path;
+        function checked(option: ChoiceOption) {
+          const current = fields()[path];
+          return c.component === "Choice" ? current === option.value : Array.isArray(current) && current.includes(option.value);
+        }
+        function choose(option: ChoiceOption) {
+          if (c.component === "Choice") {
+            edit(path, option.value);
+            if (c.action) void submit(c.id);
+            return;
+          }
+          const picked = new Set(Array.isArray(fields()[path]) ? fields()[path] as string[] : []);
+          if (picked.has(option.value)) picked.delete(option.value);
+          else picked.add(option.value);
+          edit(path, options().map((option) => option.value).filter((value) => picked.has(value)));
+        }
+        return <fieldset disabled={disabled()} class="noeti-choices" data-presentation={c.component === "Choice" ? c.presentation : "list"}>
+          <legend>{dyn(c.label)}</legend>
+          <Show when={dyn(c.description)}><small>{dyn(c.description)}</small></Show>
+          <For each={options()}>{(option) => <button type="button" class="noeti-option" part="option"
+            disabled={option.disabled || disabled() || c.component === "MultiSelect" && !checked(option)
+              && options().filter(checked).length >= (c.max ?? options().length)}
+            aria-pressed={c.component === "Choice" && c.action ? undefined : checked(option)}
+            onClick={() => choose(option)}>
+            <Show when={option.image}>{(image) => <SafeImage {...image()} allow={props.allowImage} partName="option-image" />}</Show>
+            <span>{option.label}</span><Show when={option.badge}><span part="tag">{option.badge}</span></Show>
+            <For each={option.tags}>{(tag) => <span part="tag" data-tone={tag.tone ?? "neutral"}>{tag.label}</span>}</For>
+            <Show when={option.description}><small>{option.description}</small></Show>
+          </button>}</For>
+        </fieldset>;
+      }
+      case "DatePicker": {
+        const dates = () => datesFor(c.dates, surface().data);
+        const path = c.value.path;
+        const date = () => String(fields()[path] ?? "");
+        const label = () => dyn(c.label);
+        const selectDate = (value: string) => {
+          edit(path, value);
+          if (value && c.action) void submit(c.id);
+        };
+        const allowed = (value: string) => (!c.min || value >= dyn(c.min)) && (!c.max || value <= dyn(c.max));
+        return <fieldset disabled={disabled()} class="noeti-choices" data-presentation={c.presentation} part={c.presentation === "strip" ? "date-strip" : undefined}>
+          <legend>{label()}</legend>
+          <Show when={dyn(c.description)}><small>{dyn(c.description)}</small></Show>
+          <Show when={dyn(c.timeZone)}><small>{dyn(c.timeZone)}</small></Show>
+          <Show when={dates()} fallback={<input type="date" aria-label={label()} value={date()} min={dyn(c.min)} max={dyn(c.max)}
+            required={c.required} onChange={(event) => {
+              const control = event.currentTarget;
+              if (control.validity.valid) selectDate(control.value);
+            }} />}>
+            {(list) => <For each={list()}>{(option) => <button type="button" class="noeti-option" aria-pressed={date() === option.value}
+              disabled={option.disabled || disabled() || !allowed(option.value)} onClick={() => selectDate(option.value)}>{option.value}</button>}</For>}
+          </Show>
+        </fieldset>;
+      }
+      case "Button": {
+        const target = () => action(c.id)?.context.urn;
+        const navigation = c.action.event.name === "noeti_open_resource";
+        const connection = c.action.event.name === "noeti_connect_connection";
+        const canOpen = () => {
+          const urn = target();
+          return !props.onSelect && typeof urn === "string" && !!props.onNavigate && props.canNavigate?.(urn) === true;
+        };
+        const child = surface().components.get(c.child);
+        const label = () => child?.component === "Text" ? dyn(child.text) : "Connect";
+        return <div class="noeti-button-row" data-align={c.align}>
+          <Switch fallback={<button type="button" disabled={navigation ? !canOpen() : disabled() || !action(c.id)}
+            data-variant={c.variant} aria-label={c.iconOnly ? label() : undefined}
+            onClick={() => {
+              const urn = target();
+              if (navigation && canOpen() && typeof urn === "string") props.onNavigate?.(urn);
+              else if (!navigation) void submit(c.id);
+            }}><Show when={c.icon || c.iconOnly}><ActionIcon name={c.icon} /></Show>
+            <Show when={!c.iconOnly}><Node componentId={c.child} insideButton /></Show></button>}>
+            <Match when={connection}><Connection
+              mount={props.onSelect ? undefined : props.mountConnection} payload={action(c.id)}
+              label={label()} fullWidth={c.align === "stretch"} disabled={disabled()} submit={() => { void submit(c.id); }} /></Match>
+          </Switch>
+        </div>;
+      }
+      default:
+        return <p>Interactive content is unavailable.</p>;
+    }
+  }
+
+  return <div class="noeti-surface noeti-theme" data-surface={surface().surfaceId} aria-label="Interactive response" part="surface">
+    <style>{styles}</style>
+    <Node componentId="root" />
+    <Show when={failed()}><p role="alert">Could not submit this response. Check your answer and try again.</p></Show>
+  </div>;
+}
+
+const buttonPaths: Record<string, string> = {
+  "arrow-right": "M5 12h14m-7-7 7 7-7 7",
+  check: "m5 12 4 4L19 6",
+  send: "m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13",
+  "send-horizontal": "m3 3 19 9-19 9 4-9-4-9Zm4 9h15",
+  download: "M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5",
+  plus: "M12 5v14M5 12h14",
+  mail: "M3 5h18v14H3V5Zm0 0 9 8 9-8",
+  "external-link": "M13 3h8v8m0-8-9 9m7 1v8H3V5h8",
+  x: "m6 6 12 12M18 6 6 18",
+};
+function ActionIcon(props: { name?: string }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d={buttonPaths[props.name ?? "arrow-right"]} />
+  </svg>;
+}
+
+function Connection(props: {
+  mount: SurfaceProps["mountConnection"]; payload?: UIAction; label: string; fullWidth: boolean; disabled: boolean; submit: () => void;
+}) {
+  let node!: HTMLElement;
+  createEffect(() => {
+    if (!props.payload || !props.mount) return;
+    const cleanup = props.mount(node, props.payload, props.label, props.fullWidth, props.disabled, props.submit);
+    if (cleanup) onCleanup(cleanup);
+  });
+  return <span ref={node}><Show when={!props.mount}><button disabled>{props.label}</button></Show></span>;
+}
+
+export function SafeImage(props: { url: string; alt: string; size?: string; fit?: string; aspect?: string; partName?: string; allow?: (url: URL) => boolean }) {
+  const [source] = createResource(() => props.url, async (raw) => {
+    if (typeof document === "undefined" || !raw || /[\s\\\x00-\x1f]/u.test(raw) || raw.startsWith("//")) return;
+    try {
+      const url = new URL(raw, document.baseURI);
+      if (url.username || url.password || url.protocol !== "https:" && !(raw.startsWith("/") && url.origin === location.origin)) return;
+      if (!(props.allow ? props.allow(url) : url.origin === location.origin)) return;
+      const response = await fetch(url, { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });
+      if (!response.ok) return;
+      const data = await response.blob();
+      if (!["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"].includes(data.type)) return;
+      const bitmap = URL.createObjectURL(data);
+      // Track each resolved URL even if the resource changed while fetching.
+      if (ended) URL.revokeObjectURL(bitmap);
+      else urls.add(bitmap);
+      return ended ? undefined : bitmap;
+    } catch { /* Render the accessible fallback. */ }
+  });
+  const urls = new Set<string>();
+  let ended = false;
+  onCleanup(() => {
+    ended = true;
+    for (const url of urls) URL.revokeObjectURL(url);
+  });
+  return <Show when={source()} fallback={<span class="noeti-image-fallback" role="img" aria-label={props.alt} data-size={props.size}>{props.alt}</span>}>{(src) =>
+    <img part={props.partName ?? "image"} src={src()} alt={props.alt} data-size={props.size} data-fit={props.fit} data-aspect={props.aspect} loading="lazy" referrerpolicy="no-referrer" />
+  }</Show>;
+}

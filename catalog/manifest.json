@@ -1,0 +1,8 @@
+{
+  "sha256": {
+    "v2.json": "b5882355c6bc523de6efa528a135d1b5766e4974dcbaa2b67591d4aba9e29b14",
+    "v3.json": "19d156f687ddc041de18d10cb80f712de2e037c00fd92b405321203b75ae8dca",
+    "v4.json": "cbc9dadd590d26ac8e014028b81204fd58174e09089609598fa9fa26d92c7a95",
+    "conformance.json": "95751e6f28518a1e2bbb6c91b6c59cdce5cb014b0f76e186b6635f826238549d"
+  }
+}

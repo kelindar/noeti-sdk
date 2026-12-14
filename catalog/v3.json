@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://noeti.dev/catalog/chat/v3",
+  "title": "Noeti chat catalog",
+  "description": "The fixed A2UI 0.9.1 catalog used by Noeti chat.",
+  "catalogId": "https://noeti.dev/catalog/chat/v3",
+  "components": {
+    "Text": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Text" },
+        "text": { "$ref": "#/$defs/DynamicString", "description": "The displayed text, written directly or read from sample data." },
+        "variant": { "enum": ["h1", "h2", "body", "caption"], "description": "The text size and emphasis." }
+      },
+      "required": ["id", "component", "text"],
+      "additionalProperties": false
+    },
+    "Column": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Column" },
+        "children": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ComponentID" } },
+        "align": { "enum": ["start", "center", "end", "stretch"], "description": "How children align across the layout." },
+        "gap": { "enum": ["xs", "sm", "md", "lg"], "default": "sm", "description": "Spacing between children, using the design system scale." },
+        "justify": { "enum": ["start", "center", "end", "between"], "default": "start", "description": "How children are positioned along the layout." }
+      },
+      "required": ["id", "component", "children"],
+      "additionalProperties": false
+    },
+    "Row": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Row" },
+        "children": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ComponentID" } },
+        "align": { "enum": ["start", "center", "end", "stretch"], "description": "How children align vertically." },
+        "gap": { "enum": ["sm", "md", "lg"], "default": "sm", "description": "Spacing between children, using the design system scale." },
+        "justify": { "enum": ["start", "center", "end", "between"], "default": "start", "description": "How children are positioned along the row." },
+        "distribution": { "enum": ["equal", "content"], "default": "equal", "description": "Use equal-width columns or each child's natural width, such as a logo beside text." },
+        "wrap": { "type": "boolean", "default": true, "description": "Allow children to wrap onto another line on narrow screens." }
+      },
+      "required": ["id", "component", "children"],
+      "additionalProperties": false
+    },
+    "Card": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Card" },
+        "child": { "$ref": "#/$defs/ComponentID" }
+      },
+      "required": ["id", "component", "child"],
+      "additionalProperties": false
+    },
+    "TextField": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "TextField" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The field label, written directly or read from sample data." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance for this field, written directly or read from sample data." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "The data path this field reads and updates." },
+        "placeholder": { "$ref": "#/$defs/DynamicString", "description": "A short hint inside the empty input." },
+        "labelHidden": { "type": "boolean", "default": false, "description": "Keep the label accessible without displaying it above the input." },
+        "variant": { "enum": ["shortText", "longText"], "description": "Use a single line or a larger text area." },
+        "required": { "type": "boolean", "default": false, "description": "Require a value before submitting the form." }
+      },
+      "required": ["id", "component", "label", "value"],
+      "additionalProperties": false
+    },
+    "Choice": {
+      "type": "object",
+      "description": "A compact single-choice list. Activation updates the string value and optionally dispatches the declared action. Focus alone never submits.",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Choice" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The accessible name of the choice list." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance displayed below the choice label." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "The selected string value; an empty string means no selection." },
+        "options": { "$ref": "#/$defs/DataBinding", "description": "An ordered array of 1 to 128 ChoiceOption values. Option values must be unique." },
+        "required": { "type": "boolean", "default": false, "description": "Require a selection before submitting an action." },
+        "action": { "$ref": "#/$defs/Action", "description": "Optional event dispatched immediately after activation." }
+      },
+      "required": ["id", "component", "label", "value", "options"],
+      "additionalProperties": false
+    },
+    "ChoicePicker": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "ChoicePicker" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The field label, written directly or read from sample data." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance for this field, written directly or read from sample data." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "The data path this field reads and updates." },
+        "options": {
+          "description": "The choices shown in the list, each with a label and submitted value.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "value": { "type": "string", "minLength": 1 }
+            },
+            "required": ["label", "value"],
+            "additionalProperties": false
+          }
+        },
+        "required": { "type": "boolean", "default": false, "description": "Require a value before submitting the form." }
+      },
+      "required": ["id", "component", "label", "value", "options"],
+      "additionalProperties": false
+    },
+    "NumberField": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "NumberField" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The field label, written directly or read from sample data." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance for this field, written directly or read from sample data." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "The data path this field reads and updates." },
+        "required": { "type": "boolean", "default": false, "description": "Require a value before submitting the form." }
+      },
+      "required": ["id", "component", "label", "value"],
+      "additionalProperties": false
+    },
+    "CheckBox": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "CheckBox" },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "The field label, written directly or read from sample data." },
+        "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance for this field, written directly or read from sample data." },
+        "value": { "$ref": "#/$defs/DataBinding", "description": "The data path this field reads and updates." },
+        "required": { "type": "boolean", "default": false, "description": "Require a value before submitting the form." }
+      },
+      "required": ["id", "component", "label", "value"],
+      "additionalProperties": false
+    },
+    "Button": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Button" },
+        "child": { "$ref": "#/$defs/ComponentID" },
+        "variant": { "enum": ["default", "primary", "borderless"], "default": "default", "description": "The button prominence and appearance." },
+        "align": { "enum": ["start", "center", "end", "stretch"], "default": "start", "description": "How the button aligns in its layout." },
+        "icon": { "enum": ["arrow-right", "check", "send", "send-horizontal", "download", "plus", "mail", "external-link", "x"], "description": "The icon shown with the button label." },
+        "iconOnly": { "type": "boolean", "default": false, "description": "Show only the icon; the Text child supplies the accessible label." },
+        "action": { "$ref": "#/$defs/Action", "description": "The named event and values submitted when the button is pressed." }
+      },
+      "required": ["id", "component", "child", "action"],
+      "additionalProperties": false
+    },
+    "Image": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Image" },
+        "url": { "$ref": "#/$defs/DynamicString", "description": "The image URL, written directly or read from sample data." },
+        "alt": { "$ref": "#/$defs/DynamicString", "description": "Alternative text, written directly or read from sample data; empty for decorative images." },
+        "size": { "enum": ["icon"], "description": "Render a compact 32px application logo instead of a full-width image." }
+      },
+      "required": ["id", "component", "url", "alt"],
+      "additionalProperties": false
+    },
+    "Framechart": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/ComponentID" },
+        "component": { "const": "Framechart" },
+        "rows": { "$ref": "#/$defs/DataBinding", "description": "Rows read from an array of FramechartRow values. Empty arrays are valid. A chart allows at most 128 rows and 128 frames total; row keys are unique in the chart and frame keys are unique across the chart." },
+        "label": { "$ref": "#/$defs/DynamicString", "description": "Optional chart heading, written directly or read from sample data." },
+        "unit": { "type": "string", "maxLength": 16, "description": "Optional unit shared by every frame start and end value; values are plain numbers when omitted." }
+      },
+      "required": ["id", "component", "rows"],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "ComponentID": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
+    "DataBinding": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string", "pattern": "^/(?:[^~/]|~[01])*(?:/(?:[^~/]|~[01])*)*$" }
+      },
+      "required": ["path"],
+      "additionalProperties": false
+    },
+    "DynamicString": {
+      "oneOf": [
+        { "type": "string" },
+        { "$ref": "#/$defs/DataBinding" }
+      ]
+    },
+    "ChoiceOption": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "label": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "description": { "type": "string" },
+        "badge": { "type": "string" },
+        "disabled": { "type": "boolean" }
+      },
+      "required": ["value", "label"],
+      "additionalProperties": false
+    },
+    "FramechartRow": {
+      "type": "object",
+      "description": "One labeled row in the generic chart. Omitted depth is 0. Rows use preorder: the first depth is 0 and each next depth can increase by at most 1. Row keys must be unique in the chart.",
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "depth": { "type": "integer", "minimum": 0, "maximum": 16 },
+        "frames": { "type": "array", "minItems": 1, "maxItems": 128, "items": { "$ref": "#/$defs/FramechartFrame" } }
+      },
+      "required": ["key", "label", "frames"],
+      "additionalProperties": false
+    },
+    "FramechartFrame": {
+      "type": "object",
+      "description": "One finite numeric interval in a row. Frame keys are unique across every row in one chart; end must be at least start. Values use the chart's optional unit.",
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "start": { "type": "number" },
+        "end": { "type": "number" },
+        "status": { "enum": ["done", "failed", "waiting", "running"] },
+        "tooltip": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "required": ["key", "label", "start", "end", "status"],
+      "additionalProperties": false
+    },
+    "Action": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "context": {
+              "type": "object",
+              "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/DynamicString" }, { "type": "number" }, { "type": "boolean" }] }
+            }
+          },
+          "required": ["name"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["event"],
+      "additionalProperties": false
+    },
+    "anyComponent": {
+      "oneOf": [
+        { "$ref": "#/components/Text" },
+        { "$ref": "#/components/Column" },
+        { "$ref": "#/components/Row" },
+        { "$ref": "#/components/Card" },
+        { "$ref": "#/components/TextField" },
+        { "$ref": "#/components/Choice" },
+        { "$ref": "#/components/ChoicePicker" },
+        { "$ref": "#/components/NumberField" },
+        { "$ref": "#/components/CheckBox" },
+        { "$ref": "#/components/Button" },
+        { "$ref": "#/components/Image" },
+        { "$ref": "#/components/Framechart" }
+      ],
+      "discriminator": { "propertyName": "component" }
+    }
+  }
+}
