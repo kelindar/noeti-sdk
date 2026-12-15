@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noeti chat SDK example</title>
+<style>
+  body { margin: 1rem auto; max-width: 54rem; padding-inline: 1rem; font: 16px/1.5 system-ui; }
+  noeti-chat { height: min(70vh, 42rem); }
+  body[data-theme="warm"] #host {
+    --noeti-accent: #965312;
+    --noeti-focus: #965312;
+    --noeti-radius: .2rem;
+    --noeti-user-message: #fff1de;
+  }
+</style>
+<div id="host"></div>
+<script type="module" src="/examples/browser/main.tsx"></script>
+</html>

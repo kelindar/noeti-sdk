@@ -1,0 +1,53 @@
+{
+  "name": "@kelindar/noeti-sdk",
+  "version": "0.2.2",
+  "description": "Embed Noeti chat in web applications",
+  "type": "module",
+  "repository": "https://github.com/kelindar/noeti-sdk",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./solid": {
+      "types": "./dist/solid.d.ts",
+      "import": "./dist/solid.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./dist/web.js"
+    }
+  },
+  "sideEffects": ["./dist/web.js"],
+  "files": ["dist", "catalog"],
+  "scripts": {
+    "build": "tsc && vite build --mode core && vite build --mode solid && vite build --mode web",
+    "check": "tsc --noEmit",
+    "test": "bun test",
+    "test:browser": "node tests/browser.mjs",
+    "measure": "bun scripts/measure.ts"
+  },
+  "dependencies": {
+    "@ag-ui/client": "1.0.1",
+    "marked": "16.4.2"
+  },
+  "peerDependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "solid-js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "playwright": "^1.66.0",
+    "solid-js": "^1.9.20",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.0"
+  }
+}

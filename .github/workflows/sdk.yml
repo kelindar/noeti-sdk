@@ -1,0 +1,68 @@
+name: SDK
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: go test ./...
+        working-directory: go
+      - run: bun run check
+      - run: bun test
+      - run: bun run build
+      - run: bun run measure
+      - run: bun x playwright install chromium --only-shell --with-deps
+      - run: bun run test:browser
+      - run: npm pack --dry-run
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: "@kelindar"
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Verify release version
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p 'require("./package.json").version')"
+      - run: npm publish --access restricted
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify private package installation
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$(mktemp -d)"
+          echo '{"private":true}' > package.json
+          printf '%s\n' '@kelindar:registry=https://npm.pkg.github.com' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > .npmrc
+          bun add --exact "@kelindar/noeti-sdk@${GITHUB_REF_NAME#v}" --ignore-scripts
+          bun install --frozen-lockfile --ignore-scripts
+          bun -e 'import {createChat} from "@kelindar/noeti-sdk"; if(typeof createChat !== "function") process.exit(1)'
+          grep -F '"@kelindar/noeti-sdk": [' bun.lock
