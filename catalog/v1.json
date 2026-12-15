@@ -11,7 +11,7 @@
         "id": { "$ref": "#/$defs/ComponentID" },
         "component": { "const": "Text" },
         "text": { "$ref": "#/$defs/DynamicString", "description": "The displayed text, written directly or read from sample data." },
-        "variant": { "enum": ["h1", "h2", "body", "caption"], "description": "The text size and emphasis." }
+        "variant": { "enum": ["h1", "h2", "body", "caption", "title", "description", "label", "value"], "description": "The text size and emphasis." }
       },
       "required": ["id", "component", "text"],
       "additionalProperties": false

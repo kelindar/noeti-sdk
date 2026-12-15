@@ -1,6 +1,6 @@
 {
   "name": "@kelindar/noeti-sdk",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Embed Noeti chat in web applications",
   "type": "module",
   "repository": "https://github.com/kelindar/noeti-sdk",

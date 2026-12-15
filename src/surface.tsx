@@ -91,7 +91,7 @@ export function Surface(props: SurfaceProps) {
     const c = p.component;
     switch (c.component) {
       case "Text":
-        return <Dynamic component={p.insideButton ? "span" : c.variant === "h1" || c.variant === "h2" ? c.variant : "p"} data-variant={c.variant}>{dyn(c.text)}</Dynamic>;
+        return <Dynamic component={p.insideButton ? "span" : c.variant === "title" ? "h2" : c.variant === "h1" || c.variant === "h2" ? c.variant : "p"} data-variant={c.variant}>{dyn(c.text)}</Dynamic>;
       case "Divider": return <hr />;
       case "Icon": return <ActionIcon name={c.icon} />;
       case "Link": return <a class="noeti-link" href={dyn(c.url)} target="_blank" rel="noopener noreferrer">

@@ -99,6 +99,22 @@ try {
   assert.equal(await page.locator("noeti-chat style").count(), 1);
   await page.reload();
   await page.getByText("Welcome", { exact: true }).waitFor({ timeout: 6000 });
+  await page.evaluate(async () => {
+    const { uiItem } = await import("/src/index.ts");
+    const fixtures = await (await fetch("/catalog/conformance.json")).json();
+    const sample = fixtures.find(item => item.name === "rental summary typography");
+    const surface = document.createElement("noeti-surface");
+    surface.item = uiItem({ ...sample.surface, id: "msg_one_0" });
+    document.body.append(surface);
+  });
+  const summary = page.locator("noeti-surface");
+  const type = await summary.locator("[data-variant]").evaluateAll(nodes => nodes.map(node => {
+    const css = getComputedStyle(node);
+    return [css.fontSize, css.lineHeight, css.fontWeight];
+  }));
+  assert.deepEqual(type.slice(0, 4), [["18px","24px","600"], ["14px","20px","400"], ["13px","20px","400"], ["14px","20px","500"]]);
+  assert.equal(await summary.locator('[data-variant="value"]').first().evaluate(el =>
+    el.getBoundingClientRect().top - el.closest(".noeti-node").previousElementSibling.getBoundingClientRect().bottom), 4);
   await page.evaluate(() => {
     const input = document.createElement("noeti-input");
     document.body.append(input);

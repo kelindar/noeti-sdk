@@ -60,14 +60,6 @@ function WebSurface(props: Partial<SurfaceProps>) {
   return <Show when={props.item}>{(_item) => createComponent(Surface, props as SurfaceProps)}</Show>;
 }
 
-function WebInput(props: Partial<InputProps>) {
-  return createComponent(Input, props as InputProps);
-}
-
-function WebText(props: { text?: string }) {
-  return <Text text={props.text ?? ""} />;
-}
-
 export type NoetiChatElement = HTMLElement & ChatProps;
 export type NoetiSurfaceElement = HTMLElement & Partial<SurfaceProps>;
 export type NoetiInputElement = HTMLElement & Partial<InputProps>;
@@ -93,10 +85,10 @@ export function registerNoetiElements(registry = globalThis.customElements) {
     "item", "actionable", "submitting", "fields", "onFieldsChange", "onAction", "selectedId", "onSelect",
     "canNavigate", "onNavigate", "mountConnection", "selectedFrames", "onSelectedFrameChange", "allowImage",
   ]));
-  if (!registry.get("noeti-input")) registry.define("noeti-input", mountElement<Partial<InputProps>>(WebInput, [
+  if (!registry.get("noeti-input")) registry.define("noeti-input", mountElement<InputProps>(Input, [
     "value", "placeholder", "disabled", "onValue", "onSend", "onPaste", "inputRef",
   ], { placeholder: "placeholder" }));
-  if (!registry.get("noeti-text")) registry.define("noeti-text", mountElement(WebText, ["text"]));
+  if (!registry.get("noeti-text")) registry.define("noeti-text", mountElement<{ text?: string }>((props) => <Text text={props.text ?? ""} />, ["text"]));
 }
 
 registerNoetiElements();

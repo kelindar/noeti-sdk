@@ -151,17 +151,12 @@ export function Composer(props: { state: ChatSnapshot; client: ChatClient; place
   </form></Theme>;
 }
 
-export type ChatProps = {
+export type ChatProps = Omit<TranscriptProps, "client" | "state"> & {
   endpoint?: string;
   chatId?: string;
   client?: ChatClient;
-  author?: TranscriptProps["author"];
-  onNavigate?: TranscriptProps["onNavigate"];
-  canNavigate?: TranscriptProps["canNavigate"];
-  allowImage?: TranscriptProps["allowImage"];
   header?: JSX.Element;
   footer?: JSX.Element;
-  empty?: JSX.Element;
   placeholder?: string;
   composer?: (state: ChatSnapshot, client: ChatClient) => JSX.Element;
 };

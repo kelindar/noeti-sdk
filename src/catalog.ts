@@ -64,7 +64,7 @@ export type Component =
   | { id: string; component: "Link"; url: DynamicString; label: DynamicString }
   | { id: string; component: "Audio" | "Video"; url: DynamicString }
   | { id: string; component: "Carousel"; label: DynamicString; description?: DynamicString; value?: { path: string }; options: { path: string }; required?: boolean; action?: Action }
-  | { id: string; component: "Text"; text: DynamicString; variant?: "h1" | "h2" | "body" | "caption" }
+  | { id: string; component: "Text"; text: DynamicString; variant?: "h1" | "h2" | "body" | "caption" | "title" | "description" | "label" | "value" }
   | ({ id: string; component: "Image" } & ImageSpec<DynamicString>)
   | { id: string; component: "Badge"; label: DynamicString; tone?: Tone }
   | { id: string; component: "Column"; children: string[]; align?: "start" | "center" | "end" | "stretch"; gap?: "xs" | "sm" | "md" | "lg"; justify?: "start" | "center" | "end" | "between" }
@@ -332,7 +332,7 @@ function validateComponent(component: Record<string, unknown>): component is Com
     case "Carousel": return allowed(component, [...inputKeys, "options", "action"]) && binding(component.options) &&
       (component.value === undefined ? component.action === undefined && component.required === undefined && dynamicString(component.label) &&
         (component.description === undefined || dynamicString(component.description)) : inputShape(component) && (component.action === undefined || validAction(component.action)));
-    case "Text": return allowed(component, ["id", "component", "text", "variant"]) && (typeof component.text === "string" || binding(component.text)) && optionalOneOf(component.variant, ["h1", "h2", "body", "caption"]);
+    case "Text": return allowed(component, ["id", "component", "text", "variant"]) && (typeof component.text === "string" || binding(component.text)) && optionalOneOf(component.variant, ["h1", "h2", "body", "caption", "title", "description", "label", "value"]);
     case "Image":
       return allowed(component, ["id", "component", "url", "alt", "size", "fit", "aspect"]) &&
         optionalOneOf(component.size, imageSizes) && optionalOneOf(component.fit, imageFits) &&

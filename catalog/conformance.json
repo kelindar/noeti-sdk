@@ -2089,5 +2089,93 @@
         }
       ]
     }
+  },
+  {
+    "name": "rental summary typography",
+    "valid": true,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "s",
+            "catalogId": "https://noeti.dev/catalog/chat/v1"
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "s",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "details"
+              },
+              {
+                "id": "details",
+                "component": "Column",
+                "children": [
+                  "title",
+                  "description",
+                  "pickup",
+                  "date",
+                  "price",
+                  "value"
+                ]
+              },
+              {
+                "id": "title",
+                "component": "Text",
+                "variant": "title",
+                "text": "Equipment rental"
+              },
+              {
+                "id": "description",
+                "component": "Text",
+                "variant": "description",
+                "text": "Tripod and portrait lens for one day."
+              },
+              {
+                "id": "pickup",
+                "component": "Text",
+                "variant": "label",
+                "text": "Pickup"
+              },
+              {
+                "id": "date",
+                "component": "Text",
+                "variant": "value",
+                "text": "Tuesday, 29 February at 10:00 AM"
+              },
+              {
+                "id": "price",
+                "component": "Text",
+                "variant": "label",
+                "text": "Total"
+              },
+              {
+                "id": "value",
+                "component": "Text",
+                "variant": "value",
+                "text": "AED 245.00"
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "s",
+            "path": "/",
+            "value": {}
+          }
+        }
+      ]
+    }
   }
 ]
