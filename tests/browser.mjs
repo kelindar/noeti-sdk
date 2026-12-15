@@ -2,7 +2,33 @@ import { strict as assert } from "node:assert";
 import { createServer } from "vite";
 import { chromium } from "playwright";
 
-const server = await createServer({ server: { host: "127.0.0.1", port: 0 }, mode: "solid" });
+let finishReply;
+const chat = "urn:tenant:system:chat:example";
+let accepted = false;
+async function streamReply(req, res, next) {
+  if (req.method !== "POST") return next();
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const input = JSON.parse(body);
+  assert.equal(input.runId, req.headers["idempotency-key"]);
+  assert.equal(input.messages.length, 1);
+  res.writeHead(200, { "Content-Type": "text/event-stream" });
+  const send = (event) => res.write("data: " + JSON.stringify(event) + "\n\n");
+  send({ type: "RUN_STARTED", threadId: chat, runId: input.runId });
+  send({ type: "TEXT_MESSAGE_START", messageId: "assistant", role: "assistant" });
+  send({ type: "TEXT_MESSAGE_CONTENT", messageId: "assistant", delta: "Wel" });
+  finishReply = () => {
+    send({ type: "TEXT_MESSAGE_CONTENT", messageId: "assistant", delta: "come" });
+    send({ type: "TEXT_MESSAGE_END", messageId: "assistant" });
+    send({ type: "RUN_FINISHED", threadId: chat, runId: input.runId, result: { responseId: "resp_one" } });
+    accepted = true;
+    res.end();
+  };
+}
+const server = await createServer({
+  server: { host: "127.0.0.1", port: 0 }, mode: "solid",
+  plugins: [{ name: "chat-test", configureServer(vite) { vite.middlewares.use("/api/chat", streamReply); } }],
+});
 await server.listen();
 const address = server.httpServer?.address();
 assert(address && typeof address !== "string");
@@ -20,11 +46,14 @@ try {
     });
     assert(await page.getByRole("button", { name: /Unavailable unit/i }).isDisabled());
     await page.getByRole("button", { name: /Small unit/i }).press("Space");
+    assert.equal(await page.getByRole("button", { name: /Small unit/i }).first().getAttribute("aria-pressed"), "true");
     await page.getByRole("button", { name: /Large unit/i }).click();
     await page.getByRole("button", { name: "Review", exact: true }).click();
     const equipment = JSON.parse(await page.locator("output").textContent());
     assert.deepEqual(equipment.context.equipment, ["small", "large"]);
-    await page.getByRole("button", { name: "2028-02-29" }).click();
+    const day = page.locator('time[datetime="2028-02-29"]');
+    assert.equal(await day.innerText(), await page.evaluate(() => new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date("2028-02-29"))));
+    await day.click();
     const date = JSON.parse(await page.locator("output").textContent());
     assert.deepEqual(date.context, { date: "2028-02-29" });
     await page.getByRole("button", { name: "10:00 AM" }).click();
@@ -39,8 +68,6 @@ try {
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
   page.on("pageerror", (error) => console.error(error));
-  const chat = "urn:tenant:system:chat:example";
-  let accepted = false;
   await page.route("**/api/chat", async (route) => {
     const request = route.request();
     if (request.method() === "GET") {
@@ -52,23 +79,24 @@ try {
         }],
       } : { items: [] } });
     }
-    const input = request.postDataJSON();
-    assert.equal(input.runId, request.headers()["idempotency-key"]);
-    assert.equal(input.messages.length, 1);
-    const body = [
-      { type: "RUN_STARTED", threadId: chat, runId: input.runId },
-      { type: "TEXT_MESSAGE_START", messageId: "assistant", role: "assistant" },
-      { type: "TEXT_MESSAGE_CONTENT", messageId: "assistant", delta: "**Welcome**" },
-      { type: "TEXT_MESSAGE_END", messageId: "assistant" },
-      { type: "RUN_FINISHED", threadId: chat, runId: input.runId, result: { responseId: "resp_one" } },
-    ].map((event) => "data: " + JSON.stringify(event) + "\n\n").join("");
-    accepted = true;
-    await route.fulfill({ contentType: "text/event-stream", body });
+    await route.continue();
   });
   await page.goto(base + "/examples/browser/");
+  await page.setViewportSize({ width: 360, height: 680 });
+  const attach = page.getByRole("button", { name: "Attach images" });
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), attach.click()]);
+  assert(chooser.isMultiple());
+  await chooser.setFiles([]);
+  assert(await page.getByRole("button", { name: "Send" }).isDisabled());
+  assert(await page.locator(".noeti-chat").evaluate(el => el.scrollWidth <= el.clientWidth));
   await page.getByRole("textbox", { name: "Message" }).fill("Hello").catch(async (error) => { throw new Error(await page.locator("body").innerText(), { cause: error }); });
   await page.getByRole("textbox", { name: "Message" }).press("Enter");
+  await page.getByText("Wel", { exact: true }).waitFor();
+  assert(await page.getByRole("button", { name: "Stop" }).isVisible());
+  finishReply();
   await page.getByText("Welcome", { exact: true }).waitFor({ timeout: 6000 });
+  await page.getByRole("button", { name: "Send" }).waitFor();
+  assert.equal(await page.locator("noeti-chat style").count(), 1);
   await page.reload();
   await page.getByText("Welcome", { exact: true }).waitFor({ timeout: 6000 });
   await page.evaluate(() => {

@@ -106,6 +106,8 @@ Reply receives `customerMessageId`, `text` and `idempotencyKey`. A repeated repl
 
 The renderer supplies structure and keyboard behavior. The light DOM uses scoped classes and semantic attributes. Set custom properties on the host, such as `--noeti-font`, `--noeti-text`, `--noeti-surface`, `--noeti-message`, `--noeti-user-message`, `--noeti-border`, `--noeti-radius`, `--noeti-space`, `--noeti-accent`, `--noeti-focus` and `--noeti-shadow`. Status color hooks include `--noeti-success`, `--noeti-warning` and `--noeti-danger`.
 
+The default chat follows Portal’s layout and the host’s CSS `color-scheme`. Set `--noeti-on-accent` for text on primary actions and `--noeti-user-text` for the text inside a custom user bubble. Choose contrasting colors when overriding backgrounds.
+
 Use `data-sender`, `data-noeti-component`, `data-variant`, `data-tone` and accessibility attributes to adjust visual treatment. Stable structural parts include transcript, message, composer, card, option, option-image, tag and date-strip. Light-DOM styles can target `[part="option"]`. The Solid entry exposes Chat, Transcript, Composer and Surface as separate building blocks. The element accepts JS properties for host callbacks, navigation policy and a host-owned client.
 
 Widget images only load from same-origin policy by default. A host can provide `allowImage` to permit additional HTTPS origins. Images are fetched without credentials or redirects and need a supported raster MIME type. Participant attachments use the authenticated image route.

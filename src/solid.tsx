@@ -1,8 +1,8 @@
 import { Marked, Renderer } from "marked";
-import { createEffect, createMemo, createSignal, createUniqueId, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { createChat, type ChatClient, type ChatSnapshot, type Message } from "./client.js";
-import { Surface, type SurfaceProps } from "./surface.js";
-import { styles } from "./styles.js";
+import { ActionIcon, Surface, type SurfaceProps } from "./surface.js";
+import { Theme } from "./styles.js";
 
 export { Surface } from "./surface.js";
 export type { SurfaceProps } from "./surface.js";
@@ -24,7 +24,7 @@ const markdown = new Marked({ renderer, gfm: true, async: false });
 
 export function Text(props: { text: string }) {
   const html = createMemo(() => markdown.parse(props.text, { async: false }));
-  return <div class="noeti-markdown noeti-theme"><style>{styles}</style><div innerHTML={html()} /></div>;
+  return <div class="noeti-markdown noeti-theme"><Theme><div innerHTML={html()} /></Theme></div>;
 }
 
 export type InputProps = {
@@ -64,17 +64,17 @@ export function Transcript(props: TranscriptProps) {
   createEffect(() => {
     if (props.state.messages.length && atEnd) scroll.scrollTop = scroll.scrollHeight;
   });
-  const ids = createMemo(() => props.state.messages.map((item) => item.id));
   const lookup = createMemo(() => new Map(props.state.messages.map((item) => [item.id, item])));
   const labels = { user: "You", assistant: "Assistant", human: "Support", system: "System" };
-  return <div ref={scroll} class="noeti-transcript noeti-theme" role="log" aria-label="Conversation" part="transcript"
+  return <Theme><div ref={scroll} class="noeti-transcript noeti-theme" role="log" aria-label="Conversation" part="transcript"
     onScroll={() => { atEnd = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 40; }}>
-    <style>{styles}</style>
-    <Show when={ids().length} fallback={props.empty}><For each={ids()}>{(id) => {
-      const message = () => lookup().get(id)!;
+    <Show when={lookup().size} fallback={props.empty}><For each={Array.from(lookup().keys())}>{(id, index) => {
+      const message = createMemo(() => lookup().get(id)!);
       const item = () => message().surface;
       return <article class="noeti-message" data-sender={message().role} part="message">
-        <small class="noeti-author">{props.author?.(message()) ?? labels[message().role]}</small>
+        <Show when={props.author || props.state.messages[index() - 1]?.role !== message().role}>
+          <small class="noeti-author" hidden={!props.author && message().role === "user"}>{props.author?.(message()) ?? labels[message().role]}</small>
+        </Show>
         <div class="noeti-message-content">
           <Show when={message().text}><Show when={message().role === "assistant"} fallback={<p>{message().text}</p>}><Text text={message().text} /></Show></Show>
           <For each={message().images}>{(image) => <Show when={props.client.imageURL(image.ref)} fallback={<p>Attachment unavailable</p>}>
@@ -89,13 +89,13 @@ export function Transcript(props: TranscriptProps) {
         </div>
       </article>;
     }}</For></Show>
-  </div>;
+  </div></Theme>;
 }
 
 export function Composer(props: { state: ChatSnapshot; client: ChatClient; placeholder?: string }) {
   const [uploads, setUploads] = createSignal(0);
   const [selected, select] = createSignal("");
-  const imageId = createUniqueId();
+  let picker!: HTMLInputElement;
   const customer = () => selected() || props.state.messages.filter((message) => message.role === "user").at(-1)?.responseId;
   const disabled = () => props.state.loading || props.state.busy || props.state.archived;
   async function uploadsFrom(files: FileList) {
@@ -113,8 +113,7 @@ export function Composer(props: { state: ChatSnapshot; client: ChatClient; place
       if (id && text.trim()) void props.client.reply(id, text);
     } else void props.client.send();
   }
-  return <form class="noeti-composer noeti-theme" part="composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
-    <style>{styles}</style>
+  return <Theme><form class="noeti-composer noeti-theme" part="composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
     <Show when={props.state.mode === "operator"}><label>Reply to
       <select value={customer() ?? ""} disabled={disabled()} onChange={(event) => select(event.currentTarget.value)}>
         <option value="">Select a message</option>
@@ -135,19 +134,21 @@ export function Composer(props: { state: ChatSnapshot; client: ChatClient; place
           void uploadsFrom(event.clipboardData.files);
         }
       }} />
-    <Show when={props.state.canUpload}><label for={imageId}>Attach images</label>
-      <input id={imageId} type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" disabled={disabled()}
-        onChange={(event) => { if (event.currentTarget.files?.length) void uploadsFrom(event.currentTarget.files); }} /></Show>
-    <Show when={uploads()}><span role="status">Uploading images…</span></Show>
-    <button type="submit" data-variant="primary" disabled={disabled() || !!uploads() || !props.state.draft.text.trim() && !props.state.draft.images.length}>
-      {props.state.mode === "operator" ? "Reply" : "Send"}
-    </button>
-    <Show when={props.state.busy && props.state.mode === "participant"}>
-      <button type="button" onClick={() => { void props.client.stop(); }}>Stop</button>
+    <Show when={props.state.canUpload}>
+      <input hidden ref={picker} type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif"
+        onChange={() => { if (picker.files?.length) void uploadsFrom(picker.files); picker.value = ""; }} />
+      <button type="button" aria-label="Attach images" title="Attach images" disabled={disabled()} onClick={() => picker.click()}><ActionIcon name="plus" /></button>
     </Show>
     <Show when={props.state.mode === "operator"}><button type="button" disabled={disabled()}
       onClick={() => { void props.client.resume(); }}>Resume automation</button></Show>
-  </form>;
+    <Show when={uploads()}><span role="status">Uploading images…</span></Show>
+    <Show when={props.state.busy && props.state.mode === "participant"} fallback={
+      <button type="submit" aria-label={props.state.mode === "operator" ? "Reply" : "Send"} data-variant="primary"
+        disabled={disabled() || !!uploads() || !props.state.draft.text.trim() && !props.state.draft.images.length}><ActionIcon name="up" /></button>
+    }>
+      <button type="button" aria-label="Stop" data-variant="primary" onClick={() => void props.client.stop()}><ActionIcon name="stop" /></button>
+    </Show>
+  </form></Theme>;
 }
 
 export type ChatProps = {
@@ -180,8 +181,7 @@ export function Chat(props: ChatProps) {
       if (!supplied) client.dispose();
     });
   }));
-  return <div class="noeti-chat noeti-theme">
-    <style>{styles}</style>
+  return <Theme><div class="noeti-chat noeti-theme">
     {props.header}
     <Show when={connection()} fallback={<p>Chat is unavailable.</p>}>{(value) => <>
       <Show when={value().state.loading}><p role="status">Loading conversation…</p></Show>
@@ -193,5 +193,5 @@ export function Chat(props: ChatProps) {
         <Composer state={value().state} client={value().client} placeholder={props.placeholder} />}</Show>
     </>}</Show>
     {props.footer}
-  </div>;
+  </div></Theme>;
 }

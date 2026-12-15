@@ -7,11 +7,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: mode === "core" ? [] : [solid()],
     build: {
-      lib: { entry: "src/" + source, formats: ["es"], fileName: () => name + ".js" },
       emptyOutDir: false,
       target: "es2022",
       minify: true,
       rollupOptions: {
+        input: "src/" + source, preserveEntrySignatures: "strict", output: { entryFileNames: name + ".js" },
         external: mode === "web" ? [] : (id) => id === "@ag-ui/client" || id === "marked" || id.startsWith("solid-js"),
       },
     },

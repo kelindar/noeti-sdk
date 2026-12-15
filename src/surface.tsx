@@ -4,7 +4,7 @@ import { cardOptions, type MapPosition, type ListItem, type Contact, actionValue
 import { createFields } from "./client.js";
 import { framechartRows } from "./framechart.js";
 import { Timeline } from "./timeline.js";
-import { styles } from "./styles.js";
+import { Theme } from "./styles.js";
 
 type Fields = Readonly<Record<string, unknown>>;
 type Cleanup = () => void;
@@ -214,7 +214,7 @@ export function Surface(props: SurfaceProps) {
         return <fieldset disabled={disabled()} class="noeti-choices" classList={{"noeti-replies": c.id === "root" && c.component === "Choice" && !!c.action && !c.presentation && options().length <= 3}} data-presentation={c.component === "Choice" ? c.presentation : "list"}>
           <legend>{dyn(c.label)}</legend>
           <Show when={dyn(c.description)}><small>{dyn(c.description)}</small></Show>
-          <For each={options()}>{(option) => <button type="button" class="noeti-option" part="option"
+          <For each={options()}>{(option) => <button type="button" class="noeti-option" part="option" data-unavailable={!!option.disabled}
             disabled={option.disabled || disabled() || c.component === "MultiSelect" && !checked(option)
               && options().filter(checked).length >= (c.max ?? options().length)}
             aria-pressed={c.component === "Choice" && c.action ? undefined : checked(option)}
@@ -239,14 +239,14 @@ export function Surface(props: SurfaceProps) {
         return <fieldset disabled={disabled()} class="noeti-choices" data-presentation={c.presentation} part={c.presentation === "strip" ? "date-strip" : undefined}>
           <legend>{label()}</legend>
           <Show when={dyn(c.description)}><small>{dyn(c.description)}</small></Show>
-          <Show when={dyn(c.timeZone)}><small>{dyn(c.timeZone)}</small></Show>
+          <Show when={dyn(c.timeZone)}><small>{String(dyn(c.timeZone)).split("/").at(-1)?.replaceAll("_", " ")}</small></Show>
           <Show when={dates()} fallback={<input type="date" aria-label={label()} value={date()} min={dyn(c.min)} max={dyn(c.max)}
             required={c.required} onChange={(event) => {
               const control = event.currentTarget;
               if (control.validity.valid) selectDate(control.value);
             }} />}>
-            {(list) => <For each={list()}>{(option) => <button type="button" class="noeti-option" aria-pressed={date() === option.value}
-              disabled={option.disabled || disabled() || !allowed(option.value)} onClick={() => selectDate(option.value)}>{option.value}</button>}</For>}
+            {(list) => <For each={list()}>{(option) => <button type="button" class="noeti-option" data-unavailable={!!option.disabled || !allowed(option.value)} aria-pressed={date() === option.value}
+              disabled={option.disabled || disabled() || !allowed(option.value)} onClick={() => selectDate(option.value)}><time dateTime={option.value}>{dateLabel.format(new Date(option.value))}</time></button>}</For>}
           </Show>
         </fieldset>;
       }
@@ -280,25 +280,26 @@ export function Surface(props: SurfaceProps) {
     }
   }
 
-  return <div class="noeti-surface noeti-theme" data-surface={surface().surfaceId} aria-label="Interactive response" part="surface">
-    <style>{styles}</style>
+  return <Theme><div class="noeti-surface noeti-theme" data-surface={surface().surfaceId} aria-label="Interactive response" part="surface">
     <Node componentId="root" />
     <Show when={failed()}><p role="alert">Could not submit this response. Check your answer and try again.</p></Show>
-  </div>;
+  </div></Theme>;
 }
 
+const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const buttonPaths: Record<string, string> = {
   "arrow-right": "M5 12h14m-7-7 7 7-7 7",
   check: "m5 12 4 4L19 6",
   send: "m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13",
   "send-horizontal": "m3 3 19 9-19 9 4-9-4-9Zm4 9h15",
   download: "M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5",
+  up: "M12 20V4m-7 7 7-7 7 7", stop: "M5 5h14v14H5z",
   plus: "M12 5v14M5 12h14",
   mail: "M3 5h18v14H3V5Zm0 0 9 8 9-8",
   "external-link": "M13 3h8v8m0-8-9 9m7 1v8H3V5h8",
   x: "m6 6 12 12M18 6 6 18",
 };
-function ActionIcon(props: { name?: string }) {
+export function ActionIcon(props: { name?: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none"
     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d={buttonPaths[props.name ?? "arrow-right"]} />
