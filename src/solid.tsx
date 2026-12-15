@@ -1,11 +1,11 @@
 import { Marked, Renderer } from "marked";
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
-import { createChat, type ChatClient, type ChatSnapshot, type Message } from "./client.js";
+import { createChat, type ChatClient, type ChatSnapshot, type Message } from "./index.js";
 import { ActionIcon, Surface, type SurfaceProps } from "./surface.js";
 import { Theme } from "./styles.js";
 
 export { Surface } from "./surface.js";
-export type { SurfaceProps } from "./surface.js";
+export type { SurfaceProps, SurfaceUpdate, HostAction } from "./surface.js";
 
 function escaped(text: string) {
   return text.replace(/[&<>"']/g, (value) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[value]!);
@@ -53,6 +53,8 @@ export type TranscriptProps = {
   client: ChatClient;
   author?: (message: Message) => string;
   empty?: JSX.Element;
+  onAction?: SurfaceProps["onHostAction"];
+  watchSurface?: SurfaceProps["watchSurface"];
   onNavigate?: SurfaceProps["onNavigate"];
   canNavigate?: SurfaceProps["canNavigate"];
   allowImage?: SurfaceProps["allowImage"];
@@ -83,7 +85,7 @@ export function Transcript(props: TranscriptProps) {
           <Show when={item()}>{(surface) => <Surface item={surface()}
             actionable={props.state.mode === "participant" && !props.state.archived && !props.state.busy && !props.state.handoff && props.state.continuation === surface().sourceResponseId}
             fields={props.client.fields(surface())} onFieldsChange={(fields) => props.client.setFields(surface(), fields)}
-            onAction={(action) => props.client.submitAction(action)}
+            onAction={(action) => props.client.submitAction(action)} onHostAction={props.onAction} watchSurface={props.watchSurface}
             canNavigate={props.canNavigate} onNavigate={props.onNavigate} allowImage={props.allowImage} />}</Show>
           <Show when={message().delivery && message().delivery !== "sent"}><small>{message().delivery}</small></Show>
         </div>
@@ -181,7 +183,7 @@ export function Chat(props: ChatProps) {
     <Show when={connection()} fallback={<p>Chat is unavailable.</p>}>{(value) => <>
       <Show when={value().state.loading}><p role="status">Loading conversation…</p></Show>
       <Show when={value().state.handoff && value().state.mode === "participant"}><p class="noeti-handoff" role="status">Support is handling this conversation.</p></Show>
-      <Transcript state={value().state} client={value().client} author={props.author} empty={props.empty}
+      <Transcript state={value().state} client={value().client} onAction={props.onAction} watchSurface={props.watchSurface} author={props.author} empty={props.empty}
         onNavigate={props.onNavigate} canNavigate={props.canNavigate} allowImage={props.allowImage} />
       <Show when={value().state.error}><div role="alert">{value().state.error} <button type="button" onClick={() => { void value().client.retry(); }}>Retry</button></div></Show>
       <Show when={!value().state.archived}>{props.composer?.(value().state, value().client) ??

@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
       minify: true,
       rollupOptions: {
         input: "src/" + source, preserveEntrySignatures: "strict", output: { entryFileNames: name + ".js" },
-        external: mode === "web" ? [] : (id) => id === "@ag-ui/client" || id === "marked" || id.startsWith("solid-js"),
+        external: mode === "web" ? [] : (id) => (mode === "solid" && id === "./index.js") || id === "@ag-ui/client" || id === "marked" || id.startsWith("solid-js"),
       },
     },
   };

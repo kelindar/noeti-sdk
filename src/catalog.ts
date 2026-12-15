@@ -64,20 +64,23 @@ export type Component =
   | { id: string; component: "Link"; url: DynamicString; label: DynamicString }
   | { id: string; component: "Audio" | "Video"; url: DynamicString }
   | { id: string; component: "Carousel"; label: DynamicString; description?: DynamicString; value?: { path: string }; options: { path: string }; required?: boolean; action?: Action }
-  | { id: string; component: "Text"; text: DynamicString; variant?: "h1" | "h2" | "body" | "caption" | "title" | "description" | "label" | "value" }
+  | { id: string; component: "Text"; total?: {quantity: Binding; unit: number; suffix?: string}; text: DynamicString; variant?: "h1" | "h2" | "body" | "caption" | "title" | "description" | "label" | "value" }
   | ({ id: string; component: "Image" } & ImageSpec<DynamicString>)
   | { id: string; component: "Badge"; label: DynamicString; tone?: Tone }
   | { id: string; component: "Column"; children: string[]; align?: "start" | "center" | "end" | "stretch"; gap?: "xs" | "sm" | "md" | "lg"; justify?: "start" | "center" | "end" | "between" }
   | { id: string; component: "Row"; children: string[]; align?: "start" | "center" | "end" | "stretch"; gap?: "sm" | "md" | "lg"; justify?: "start" | "center" | "end" | "between"; distribution?: "equal" | "content"; wrap?: boolean }
-  | { id: string; component: "Card"; child: string }
+  | { id: string; component: "Card"; child: string; tone?: "neutral" | "highlight" | "success" | "warning"; cover?: DynamicString }
+  | { id: string; component: "Sheet"; child: string; label: DynamicString }
+  | { id: string; component: "FileField"; label: DynamicString; required?: boolean }
   | { id: string; component: "Framechart"; rows: { path: string }; label?: DynamicString; unit?: string }
   | { id: string; component: "TextField"; label: DynamicString; description?: DynamicString; value: { path: string }; variant?: "shortText" | "longText"; required?: boolean; placeholder?: DynamicString; labelHidden?: boolean }
-  | { id: string; component: "Choice"; label: DynamicString; description?: DynamicString; value: { path: string }; options: Binding; required?: boolean; action?: Action; presentation?: "list" | "card" | "chips" }
+  | { id: string; component: "Choice"; label: DynamicString; description?: DynamicString; value: { path: string }; options: Binding; required?: boolean; action?: Action; presentation?: "list" | "card" | "chips" | "stars" | "segmented" }
   | { id: string; component: "ChoicePicker"; label: DynamicString; description?: DynamicString; value: { path: string }; options: ChoiceOption[] | Binding; required?: boolean }
   | (RichInput & { component: "MultiSelect"; options: ChoiceOption[] | Binding; min?: number; max?: number })
   | (RichInput & { component: "DatePicker"; dates?: DateOption[] | Binding; min?: DynamicString; max?: DynamicString; timeZone?: DynamicString; presentation?: "calendar" | "strip"; action?: Action })
-  | { id: string; component: "NumberField" | "CheckBox"; label: DynamicString; description?: DynamicString; value: { path: string }; required?: boolean }
-  | { id: string; component: "Button"; child: string; variant?: "default" | "primary" | "borderless"; align?: "start" | "center" | "end" | "stretch"; icon?: "arrow-right" | "check" | "send" | "send-horizontal" | "download" | "plus" | "mail" | "external-link" | "x"; iconOnly?: boolean; action: Action };
+  | { id: string; component: "NumberField"; stepper?: { min: number; max: number; step: number }; label: DynamicString; description?: DynamicString; value: Binding; required?: boolean }
+  | { id: string; component: "CheckBox"; label: DynamicString; description?: DynamicString; value: { path: string }; required?: boolean }
+  | { id: string; component: "Button"; host?: boolean; child: string; variant?: "default" | "primary" | "borderless" | "row"; align?: "start" | "center" | "end" | "stretch"; icon?: "arrow-right" | "check" | "send" | "send-horizontal" | "download" | "plus" | "mail" | "external-link" | "x"; iconOnly?: boolean; action: Action };
 export type Surface = {
   surfaceId: string;
   catalogId?: string;
@@ -134,6 +137,9 @@ export function parseSurface(payload: unknown, catalogId: string): Surface | und
         if (typeof label !== "string" || !label.trim()) return;
       }
     }
+    if (component.component === "Text" && component.total && typeof pointerValue(model.value, component.total.quantity.path) !== "number") return;
+    if ((component.component === "Sheet" || component.component === "FileField") && !resolveText(component.label, model.value)?.trim()) return;
+    if (component.component === "Card" && component.cover !== undefined && !imageURL(resolveText(component.cover, model.value) ?? "")) return;
     if (component.component === "Image") {
       const url = typeof component.url === "string" ? component.url : pointerValue(model.value, component.url.path);
       const alt = typeof component.alt === "string" ? component.alt : pointerValue(model.value, component.alt.path);
@@ -234,7 +240,11 @@ function validateInitial(field: FormComponent, model: unknown) {
 function validInput(field: FormComponent, model: unknown, value: unknown, submitted: boolean): boolean {
   switch (field.component) {
     case "DateTimePicker": return validDateTime(value, field.variant) && (!submitted || !field.required || value !== "");
-    case "NumberField": return typeof value === "number" && Number.isFinite(value);
+    case "NumberField": {
+      const s = field.stepper;
+      return typeof value === "number" && Number.isFinite(value) &&
+        (!s || Number.isInteger(value) && value >= s.min && value <= s.max && (value - s.min) % s.step === 0);
+    }
     case "CheckBox": return typeof value === "boolean";
     case "Carousel":
     case "Choice":
@@ -332,7 +342,12 @@ function validateComponent(component: Record<string, unknown>): component is Com
     case "Carousel": return allowed(component, [...inputKeys, "options", "action"]) && binding(component.options) &&
       (component.value === undefined ? component.action === undefined && component.required === undefined && dynamicString(component.label) &&
         (component.description === undefined || dynamicString(component.description)) : inputShape(component) && (component.action === undefined || validAction(component.action)));
-    case "Text": return allowed(component, ["id", "component", "text", "variant"]) && (typeof component.text === "string" || binding(component.text)) && optionalOneOf(component.variant, ["h1", "h2", "body", "caption", "title", "description", "label", "value"]);
+    case "Text": {
+      const t = component.total;
+      if (t !== undefined && (!isRecord(t) || !allowed(t, ["quantity","unit","suffix"]) || !binding(t.quantity) ||
+        typeof t.unit !== "number" || !(t.unit >= 0 && t.unit <= 1e6) || t.suffix !== undefined && typeof t.suffix !== "string")) return false;
+      return allowed(component, ["id", "component", "text", "variant","total"]) && (typeof component.text === "string" || binding(component.text)) && optionalOneOf(component.variant, ["h1", "h2", "body", "caption", "title", "description", "label", "value"]);
+    }
     case "Image":
       return allowed(component, ["id", "component", "url", "alt", "size", "fit", "aspect"]) &&
         optionalOneOf(component.size, imageSizes) && optionalOneOf(component.fit, imageFits) &&
@@ -348,17 +363,27 @@ function validateComponent(component: Record<string, unknown>): component is Com
       return allowed(component, [...inputKeys, "options", "min", "max"]) && inputShape(component) &&
         [component.min, component.max].every((bound) => bound === undefined || typeof bound === "number" && Number.isInteger(bound) && bound >= 0 && bound <= 128);
     case "Column": case "Row": return allowed(component, ["id", "component", "children", "align", "gap", "justify", ...(component.component === "Row" ? ["distribution", "wrap"] : [])]) && required("children", "array") && (component.children as unknown[]).length > 0 && (component.children as unknown[]).every((id) => typeof id === "string") && optionalOneOf(component.align, ["start", "center", "end", "stretch"]) && optionalOneOf(component.gap, component.component === "Row" ? ["sm", "md", "lg"] : ["xs", "sm", "md", "lg"]) && optionalOneOf(component.justify, ["start", "center", "end", "between"]) && (component.component !== "Row" || optionalOneOf(component.distribution, ["equal", "content"]) && optionalBoolean(component.wrap));
-    case "Card": return allowed(component, ["id", "component", "child"]) && required("child", "string");
+    case "Sheet": return allowed(component, ["id","component","child","label"]) && required("child","string") && dynamicString(component.label);
+    case "FileField": return allowed(component, ["id","component","label","required"]) && dynamicString(component.label) && optionalBoolean(component.required);
+    case "Card": return allowed(component, ["id","component","child","tone","cover"]) && required("child","string") &&
+      optionalOneOf(component.tone, ["neutral","success","warning","highlight"]) && (component.cover === undefined || dynamicString(component.cover));
     case "Framechart": return allowed(component, ["id", "component", "rows", "label", "unit"]) && binding(component.rows) && (component.label === undefined || dynamicString(component.label)) && (component.unit === undefined || typeof component.unit === "string" && [...component.unit].length <= 16);
     case "TextField": return allowed(component, ["id", "component", "label", "description", "value", "variant", "required", "placeholder", "labelHidden"]) && dynamicString(component.label) && (component.description === undefined || dynamicString(component.description)) && binding(component.value) && optionalOneOf(component.variant, ["shortText", "longText"]) && optionalBoolean(component.required) && optionalBoolean(component.labelHidden) && (component.placeholder === undefined || dynamicString(component.placeholder));
     case "Choice":
       return allowed(component, [...inputKeys, "options", "action", "presentation"]) &&
-        inputShape(component) && binding(component.options) && optionalOneOf(component.presentation, ["list", "card", "chips"]) &&
+        inputShape(component) && binding(component.options) && optionalOneOf(component.presentation, ["list", "card", "chips","stars","segmented"]) &&
         (component.action === undefined || validAction(component.action));
-    case "NumberField": case "CheckBox": return allowed(component, ["id", "component", "label", "description", "value", "required"]) && dynamicString(component.label) && (component.description === undefined || dynamicString(component.description)) && binding(component.value) && optionalBoolean(component.required);
+    case "NumberField": {
+      const s = component.stepper;
+      return allowed(component, [...inputKeys, "stepper"]) && inputShape(component) &&
+        (s === undefined || isRecord(s) && allowed(s, ["min","max","step"]) && typeof s.min === "number" && typeof s.max === "number" &&
+        typeof s.step === "number" && [s.min,s.max,s.step].every(Number.isInteger) && s.min >= 0 && s.max <= 1e6 &&
+        s.max > s.min && s.step > 0 && (s.max-s.min) % s.step === 0);
+    }
+    case "CheckBox": return allowed(component, ["id", "component", "label", "description", "value", "required"]) && dynamicString(component.label) && (component.description === undefined || dynamicString(component.description)) && binding(component.value) && optionalBoolean(component.required);
     case "ChoicePicker":
       return allowed(component, [...inputKeys, "options"]) && inputShape(component);
-    case "Button": return allowed(component, ["id", "component", "child", "variant", "align", "icon", "iconOnly", "action"]) && required("child", "string") && optionalOneOf(component.variant, ["default", "primary", "borderless"]) && optionalOneOf(component.align, ["start", "center", "end", "stretch"]) && optionalOneOf(component.icon, ["arrow-right", "check", "send", "send-horizontal", "download", "plus", "mail", "external-link", "x"]) && optionalBoolean(component.iconOnly) && (!component.iconOnly || component.icon !== undefined) && validAction(component.action);
+    case "Button": return allowed(component, ["id", "component", "child", "variant", "align", "icon", "iconOnly", "action","host"]) && optionalBoolean(component.host) && required("child", "string") && optionalOneOf(component.variant, ["default", "primary", "borderless","row"]) && optionalOneOf(component.align, ["start", "center", "end", "stretch"]) && optionalOneOf(component.icon, ["arrow-right", "check", "send", "send-horizontal", "download", "plus", "mail", "external-link", "x"]) && optionalBoolean(component.iconOnly) && (!component.iconOnly || component.icon !== undefined) && validAction(component.action);
     default: return false;
   }
 }
@@ -461,7 +486,7 @@ function validComponentTree(components: Map<string, Component>) {
     if (depth >= 16 || visited.has(id)) return false;
     const component = components.get(id);
     if (!component) return false;
-    if (insideButton && (component.component === "DatePicker" || component.component === "DateTimePicker" || component.component === "MultiSelect" || component.component === "Location" || component.component === "Contacts" || component.component === "Carousel" || component.component === "Link" || component.component === "Video" || component.component === "Audio")) return false;
+    if (insideButton && (component.component === "Sheet" || component.component === "FileField" || component.component === "DatePicker" || component.component === "DateTimePicker" || component.component === "MultiSelect" || component.component === "Location" || component.component === "Contacts" || component.component === "Carousel" || component.component === "Link" || component.component === "Video" || component.component === "Audio")) return false;
     visited.add(id);
     const refs = componentChildren(component);
     for (const child of refs) if (!visit(child, depth + 1, insideButton || component.component === "Button")) return false;
@@ -472,7 +497,7 @@ function validComponentTree(components: Map<string, Component>) {
 
 function componentChildren(component: Component): string[] {
   if (component.component === "Column" || component.component === "Row") return component.children;
-  if (component.component === "Card" || component.component === "Button") return [component.child];
+  if (component.component === "Sheet" || component.component === "Card" || component.component === "Button") return [component.child];
   return [];
 }
 

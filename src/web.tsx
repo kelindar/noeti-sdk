@@ -78,11 +78,11 @@ declare global {
 export function registerNoetiElements(registry = globalThis.customElements) {
   if (!registry || typeof HTMLElement === "undefined") return;
   if (!registry.get("noeti-chat")) registry.define("noeti-chat", mountElement<ChatProps>(Chat, [
-    "endpoint", "chatId", "client", "author", "onNavigate", "canNavigate", "allowImage", "header", "footer",
+    "endpoint", "onAction", "watchSurface", "chatId", "client", "author", "onNavigate", "canNavigate", "allowImage", "header", "footer",
     "empty", "placeholder", "composer",
   ], { endpoint: "endpoint", "chat-id": "chatId", placeholder: "placeholder" }));
   if (!registry.get("noeti-surface")) registry.define("noeti-surface", mountElement<Partial<SurfaceProps>>(WebSurface, [
-    "item", "actionable", "submitting", "fields", "onFieldsChange", "onAction", "selectedId", "onSelect",
+    "item", "onHostAction", "watchSurface", "actionable", "submitting", "fields", "onFieldsChange", "onAction", "selectedId", "onSelect",
     "canNavigate", "onNavigate", "mountConnection", "selectedFrames", "onSelectedFrameChange", "allowImage",
   ]));
   if (!registry.get("noeti-input")) registry.define("noeti-input", mountElement<InputProps>(Input, [

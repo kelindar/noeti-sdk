@@ -10,6 +10,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/ComponentID" },
         "component": { "const": "Text" },
+        "total": {"description": "Multiply quantity.path by unit after the text. An optional suffix follows the result.", "type": "object", "properties": {"quantity": {"$ref": "#/$defs/DataBinding"}, "unit": {"type": "number", "minimum": 0, "maximum": 1000000}, "suffix": {"type": "string"}}, "required": ["quantity", "unit"], "additionalProperties": false},
         "text": { "$ref": "#/$defs/DynamicString", "description": "The displayed text, written directly or read from sample data." },
         "variant": { "enum": ["h1", "h2", "body", "caption", "title", "description", "label", "value"], "description": "The text size and emphasis." }
       },
@@ -44,11 +45,63 @@
       "required": ["id", "component", "children"],
       "additionalProperties": false
     },
+    "Sheet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentID"
+        },
+        "component": {
+          "const": "Sheet"
+        },
+        "label": {
+          "description": "Visible name for this control.",
+          "$ref": "#/$defs/DynamicString"
+        },
+        "child": {
+          "$ref": "#/$defs/ComponentID"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "child"
+      ],
+      "additionalProperties": false
+    },
+    "FileField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentID"
+        },
+        "component": {
+          "const": "FileField"
+        },
+        "label": {
+          "description": "Visible name for this control.",
+          "$ref": "#/$defs/DynamicString"
+        },
+        "required": {
+          "description": "Require a file before the application action.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "Card": {
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/ComponentID" },
         "component": { "const": "Card" },
+        "cover": {"description": "Decorative image URL behind the card content.", "$ref": "#/$defs/DynamicString"},
+        "tone": {"description": "Use a subtle background to emphasize the card.", "enum": ["neutral", "success", "warning", "highlight"]},
         "child": { "$ref": "#/$defs/ComponentID" }
       },
       "required": ["id", "component", "child"],
@@ -82,7 +135,7 @@
         "options": { "$ref": "#/$defs/DataBinding", "description": "An ordered array of 1 to 128 ChoiceOption values. Option values must be unique." },
         "required": { "type": "boolean", "default": false, "description": "Require a selection before submitting an action." },
         "action": { "$ref": "#/$defs/Action", "description": "Optional event dispatched immediately after activation." },
-        "presentation": { "enum": ["list", "card", "chips"], "description": "Layout for the available choices." }
+        "presentation": { "enum": ["list", "card", "chips", "stars", "segmented"], "description": "Layout for the available choices." }
       },
       "required": ["id", "component", "label", "value", "options"],
       "additionalProperties": false
@@ -138,6 +191,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/ComponentID" },
         "component": { "const": "NumberField" },
+        "stepper": {"description": "Set integer min, max and step for quantity buttons. The range must divide evenly.", "type": "object", "properties": {"min": {"type": "integer", "minimum": 0, "maximum": 1000000}, "max": {"type": "integer", "minimum": 0, "maximum": 1000000}, "step": {"type": "integer", "minimum": 1, "maximum": 1000000}}, "required": ["min", "max", "step"], "additionalProperties": false},
         "label": { "$ref": "#/$defs/DynamicString", "description": "The field label, written directly or read from sample data." },
         "description": { "$ref": "#/$defs/DynamicString", "description": "Optional guidance for this field, written directly or read from sample data." },
         "value": { "$ref": "#/$defs/DataBinding", "description": "The data path this field reads and updates." },
@@ -164,8 +218,9 @@
       "properties": {
         "id": { "$ref": "#/$defs/ComponentID" },
         "component": { "const": "Button" },
+        "host": {"type": "boolean", "description": "Handle locally in the host app. Never submit as a server action."},
         "child": { "$ref": "#/$defs/ComponentID" },
-        "variant": { "enum": ["default", "primary", "borderless"], "default": "default", "description": "The button prominence and appearance." },
+        "variant": { "enum": ["default", "primary", "borderless", "row"], "default": "default", "description": "The button prominence and appearance." },
         "align": { "enum": ["start", "center", "end", "stretch"], "default": "start", "description": "How the button aligns in its layout." },
         "icon": { "enum": ["arrow-right", "check", "send", "send-horizontal", "download", "plus", "mail", "external-link", "x"], "description": "The icon shown with the button label." },
         "iconOnly": { "type": "boolean", "default": false, "description": "Show only the icon; the Text child supplies the accessible label." },
@@ -407,6 +462,8 @@
         { "$ref": "#/components/Text" },
         { "$ref": "#/components/Column" },
         { "$ref": "#/components/Row" },
+        { "$ref": "#/components/Sheet" },
+        { "$ref": "#/components/FileField" },
         { "$ref": "#/components/Card" },
         { "$ref": "#/components/TextField" },
         { "$ref": "#/components/Choice" },
