@@ -62,6 +62,50 @@ try {
     await page.goto(base + "/examples/browser/?mode=" + mode + "&carousel");
     await page.getByRole("button", { name: "Garden salad" }).click();
     assert.deepEqual(JSON.parse(await page.locator("output").textContent()).context, { id: "salad" });
+    const button = (name) => page.getByRole("button", { name, exact:true });
+    const shot = async (name) => {
+      if (process.env.WIDGET_SCREENSHOTS) await page.screenshot({path: process.env.WIDGET_SCREENSHOTS + "/" + mode + "-" + name + ".png"});
+    };
+    await page.goto(base + "/examples/browser/?mode=" + mode + "&visit");
+    await button("Increase AC units").click();
+    await page.getByText(/AED 1,?400/).waitFor();
+    await page.getByText("Duration 120 minutes").waitFor();
+    await shot("visit");
+    await button("Increase AC units").click();
+    assert(await button("Increase AC units").isDisabled());
+    await button("Add a gate pass").click();
+    await button("Save pass").click();
+    assert(await page.getByRole("dialog").isVisible());
+    const [camera] = await Promise.all([page.waitForEvent("filechooser"),button("Take photo").click()]);
+    assert.equal(await camera.element().getAttribute("capture"),"environment");
+    await camera.setFiles([]);
+    const [upload] = await Promise.all([page.waitForEvent("filechooser"),button("Upload file").click()]);
+    assert.equal(await upload.element().getAttribute("capture"), null);
+    await upload.setFiles({name:"pass.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF-1.4")});
+    await page.getByLabel("Pass details").fill("Gate 3");
+    await shot("sheet");
+    await button("Save pass").click();
+    await page.getByText("Gate pass saved").waitFor();
+    assert.deepEqual(JSON.parse(await page.locator("#host").getAttribute("data-action")), {name:"savePass",context:{note:"Gate 3"},file:"pass.pdf"});
+    await page.evaluate(async () => {
+      const fixtures = await fetch("/catalog/conformance.json").then(r=>r.json());
+      const payload = fixtures.find(f=>f.name==="visit controls").surface.payload;
+      for (const [revision,text] of [[3,"Approved"],[2,"Stale"]]) {
+        payload[1].updateComponents.components = [{id:"root",component:"Text",text}];
+        window.dispatchEvent(new CustomEvent("visit-status",{detail:{revision,payload}}));
+      }
+    });
+    await page.getByText("Approved").waitFor();
+    await page.goto(base + "/examples/browser/?mode=" + mode + "&visit");
+    await button("Decrease AC units").click();
+    await button("Choose a time").click();
+    assert.deepEqual(JSON.parse(await page.locator("body > output").textContent()).context, {qty:2});
+    await page.goto(base + "/examples/browser/?mode=" + mode + "&rating");
+    await button("4 stars").click();
+    await button("Dark").click();
+    await shot("rating");
+    await button("Review feedback").click();
+    assert.deepEqual(JSON.parse(await page.locator("#host").getAttribute("data-action")).context, {rating:"4",mode:"dark"});
     assert.deepEqual(errors, []);
     await page.close();
   }

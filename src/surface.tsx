@@ -1,14 +1,18 @@
 import { createEffect, createMemo, createResource, createSignal, createUniqueId, For, Match, on, onCleanup, Show, Switch, untrack, type JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { cardOptions, type MapPosition, type ListItem, type Contact, actionValues, datesFor, pointerValue, optionsFor, type ChoiceOption, type Component, type UIAction, type UIItem } from "./catalog.js";
-import { createFields } from "./client.js";
+import { chatCatalogID, parseSurface, cardOptions, type MapPosition, type ListItem, type Contact, actionValues, datesFor, pointerValue, optionsFor, type ChoiceOption, type Component, type UIAction, type UIItem } from "./index.js";
+import { createFields } from "./index.js";
 import { framechartRows } from "./framechart.js";
 import { Timeline } from "./timeline.js";
 import { Theme } from "./styles.js";
 
 type Fields = Readonly<Record<string, unknown>>;
 type Cleanup = () => void;
+export type SurfaceUpdate = { revision: number; payload: unknown };
+export type HostAction = UIAction & { files: Readonly<Record<string, File>> };
 export type SurfaceProps = {
+  onHostAction?: (action: HostAction) => void | SurfaceUpdate | Promise<void | SurfaceUpdate>;
+  watchSurface?: (item: UIItem, update: (change: SurfaceUpdate) => boolean) => Cleanup | void;
   item: UIItem;
   actionable?: boolean;
   submitting?: boolean;
@@ -31,14 +35,36 @@ export function Surface(props: SurfaceProps) {
   const [failed, setFailed] = createSignal(false);
   const [selected, select] = createSignal<Record<string, string | undefined>>({});
   const id = createUniqueId();
-  createEffect(on(() => props.item.sourceResponseId + "/" + props.item.sourceItemId, () => {
+  // A replacement is a host view only. It cannot mint new server actions.
+  const [replacement, replace] = createSignal<UIItem["surface"]>();
+  let update: (change: SurfaceUpdate) => boolean = () => false;
+  const identity = createMemo(() => [props.item.sourceResponseId, props.item.sourceItemId, props.item.surface.surfaceId].join("/"));
+  createEffect(on(identity, () => {
     updateFields({});
     select({});
     setFailed(false);
-  }, { defer: true }));
-  const surface = () => props.item.surface;
-  const fields = createMemo(() => ({ ...createFields(surface()), ...props.fields, ...localFields() }));
-  const disabled = () => !props.actionable || props.submitting || active() || !!props.onSelect;
+    setActive(false);
+    const item = props.item;
+    let current = true;
+    let revision = 0;
+    replace(undefined);
+    update = ({ revision: next, payload }) => {
+      if (!current || !Number.isSafeInteger(next) || next <= revision) return false;
+      const parsed = parseSurface(payload, chatCatalogID);
+      if (!parsed || parsed.surfaceId !== item.surface.surfaceId) return false;
+      revision = next;
+      replace(parsed);
+      return true;
+    };
+    const off = props.watchSurface?.(item, update);
+    onCleanup(() => { current = false; off?.(); });
+  }));
+  const surface = () => replacement() ?? props.item.surface;
+  const fields = createMemo(() => {
+    const initial = createFields(surface());
+    return replacement() ? initial : { ...initial, ...props.fields, ...localFields() };
+  });
+  const disabled = () => !!replacement() || !props.actionable || props.submitting || active() || !!props.onSelect;
   const dyn = (value: string | { path: string } | undefined) => {
     const data = typeof value === "object" ? pointerValue(surface().data, value.path) : value;
     return typeof data === "string" ? data : "";
@@ -56,18 +82,35 @@ export function Surface(props: SurfaceProps) {
       sourceResponseId: props.item.sourceResponseId, sourceItemId: props.item.sourceItemId,
     };
   };
-  async function submit(componentId: string) {
-    if (disabled() || !props.onAction) return;
+  async function submit(componentId: string, hostButton?: HTMLButtonElement) {
+    if (disabled()) return;
+    const dialog = hostButton?.closest("dialog");
+    const files: Record<string, File> = Object.create(null);
+    if (hostButton) {
+      const scope = dialog ?? hostButton.closest(".noeti-surface");
+      if (!scope || !props.onHostAction) return;
+      for (const input of scope.querySelectorAll<HTMLInputElement>("input[type=file]")) {
+        if (input.closest("dialog") !== dialog) continue;
+        if (!input.reportValidity()) return;
+        const file = input.files?.[0];
+        if (file) files[input.name] = file;
+      }
+    } else if (!props.onAction) return;
     const payload = action(componentId);
     if (!payload) return setFailed(true);
     setFailed(false);
     setActive(true);
+    const apply = update;
     try {
-      await props.onAction(payload);
+      if (hostButton) {
+        const result = await props.onHostAction!({ ...payload, files });
+        if (result) apply(result);
+        dialog?.close();
+      } else await props.onAction!(payload);
     } catch {
-      setFailed(true);
+      if (apply === update && !replacement()) setFailed(true);
     } finally {
-      setActive(false);
+      if (apply === update) setActive(false);
     }
   }
 
@@ -87,11 +130,17 @@ export function Surface(props: SurfaceProps) {
     }}</Show>;
   }
 
+  function total(t: NonNullable<Extract<Component, { component: "Text" }>["total"]>) {
+    const quantity = fields()[t.quantity.path] ?? pointerValue(surface().data, t.quantity.path);
+    if (typeof quantity !== "number" || !Number.isFinite(quantity * t.unit)) return "";
+    return " " + (quantity * t.unit).toLocaleString(undefined, { maximumFractionDigits: 2 }) + (t.suffix ?? "");
+  }
+
   function Content(p: { component: Component; insideButton?: boolean }): JSX.Element {
     const c = p.component;
     switch (c.component) {
       case "Text":
-        return <Dynamic component={p.insideButton ? "span" : c.variant === "title" ? "h2" : c.variant === "h1" || c.variant === "h2" ? c.variant : "p"} data-variant={c.variant}>{dyn(c.text)}</Dynamic>;
+        return <Dynamic component={p.insideButton ? "span" : c.variant === "title" ? "h2" : c.variant === "h1" || c.variant === "h2" ? c.variant : "p"} data-variant={c.variant}>{dyn(c.text)}{c.total && total(c.total)}</Dynamic>;
       case "Divider": return <hr />;
       case "Icon": return <ActionIcon name={c.icon} />;
       case "Link": return <a class="noeti-link" href={dyn(c.url)} target="_blank" rel="noopener noreferrer">
@@ -144,7 +193,40 @@ export function Surface(props: SurfaceProps) {
           <For each={c.children}>{(child) => <Node componentId={child} insideButton={p.insideButton} />}</For>
         </div>;
       case "Card":
-        return <div class="noeti-card" part="card"><Node componentId={c.child} insideButton={p.insideButton} /></div>;
+        return <div class="noeti-card" part="card" data-tone={c.tone} classList={{"noeti-cover": !!c.cover}}>
+          <Show when={c.cover}><SafeImage url={dyn(c.cover)} alt="" allow={props.allowImage} partName="cover" /></Show>
+          <Node componentId={c.child} insideButton={p.insideButton} />
+        </div>;
+      case "Sheet": {
+        let panel!: HTMLDialogElement;
+        return <>
+          <button type="button" class="noeti-trigger" aria-haspopup="dialog" disabled={disabled()} onClick={() => panel.showModal()}>{dyn(c.label)}</button>
+          <dialog class="noeti-sheet" ref={panel} aria-label={dyn(c.label)}
+            onClose={() => { for (const input of panel.querySelectorAll<HTMLInputElement>("input[type=file]")) { input.value = ""; input.dispatchEvent(new Event("change", { bubbles: true })); } }}>
+            <header><strong>{dyn(c.label)}</strong><button type="button" aria-label="Close" onClick={() => panel.close()}><ActionIcon name="x" /></button></header>
+            <Node componentId={c.child} />
+            <Show when={failed()}><p role="alert">Could not save. Try again.</p></Show>
+          </dialog>
+        </>;
+      }
+      case "FileField": {
+        let input!: HTMLInputElement;
+        const [filename, setFilename] = createSignal("");
+        function pick(camera: boolean) {
+          input.accept = camera ? "image/*" : "image/png,image/jpeg,image/webp,application/pdf";
+          if (camera) input.setAttribute("capture", "environment");
+          else input.removeAttribute("capture");
+          input.click();
+        }
+        return <fieldset class="noeti-upload" disabled={disabled() || !props.onHostAction}>
+          <legend>{dyn(c.label)}</legend>
+          <input ref={input} type="file" name={c.id} required={c.required} tabindex="-1" aria-label={dyn(c.label)}
+            onChange={() => setFilename(input.files?.[0]?.name ?? "")} />
+          <button type="button" onClick={() => pick(false)}>Upload file</button>
+          <button type="button" onClick={() => pick(true)}>Take photo</button>
+          <Show when={filename()}><small role="status">{filename()}</small></Show>
+        </fieldset>;
+      }
       case "Framechart": {
         const rows = () => {
           const value = pointerValue(surface().data, c.rows.path);
@@ -164,6 +246,16 @@ export function Surface(props: SurfaceProps) {
         const path = c.value.path;
         const description = dyn(c.description);
         const label = dyn(c.label);
+        if (c.component === "NumberField" && c.stepper) {
+          const s = c.stepper;
+          const count = () => Number(fields()[path]);
+          return <div class="noeti-stepper" role="group" aria-label={label}>
+            <span>{label}<Show when={description}><small>{description}</small></Show></span>
+            <button type="button" aria-label={"Decrease " + label} disabled={disabled() || count() <= s.min} onClick={() => edit(path,count()-s.step)}>&minus;</button>
+            <output>{count()}</output>
+            <button type="button" aria-label={"Increase " + label} disabled={disabled() || count() >= s.max} onClick={() => edit(path,count()+s.step)}>+</button>
+          </div>;
+        }
         const initialNumber = untrack(() => String(fields()[path] ?? ""));
         return <div class="noeti-field">
           <Show when={c.component !== "TextField" || !c.labelHidden}><label for={name}>{label}</label></Show>
@@ -196,6 +288,7 @@ export function Surface(props: SurfaceProps) {
       case "MultiSelect": {
         const options = () => optionsFor(c.options, surface().data) ?? [];
         const path = c.value.path;
+        const stars = c.component === "Choice" && c.presentation === "stars";
         function checked(option: ChoiceOption) {
           const current = fields()[path];
           return c.component === "Choice" ? current === option.value : Array.isArray(current) && current.includes(option.value);
@@ -214,13 +307,14 @@ export function Surface(props: SurfaceProps) {
         return <fieldset disabled={disabled()} class="noeti-choices" classList={{"noeti-replies": c.id === "root" && c.component === "Choice" && !!c.action && !c.presentation && options().length <= 3}} data-presentation={c.component === "Choice" ? c.presentation : "list"}>
           <legend>{dyn(c.label)}</legend>
           <Show when={dyn(c.description)}><small>{dyn(c.description)}</small></Show>
-          <For each={options()}>{(option) => <button type="button" class="noeti-option" part="option" data-unavailable={!!option.disabled}
+          <For each={options()}>{(option,index) => <button type="button" class="noeti-option"
+            aria-label={stars ? option.label : undefined} data-filled={stars && index() <= options().findIndex(checked)} part="option" data-unavailable={!!option.disabled}
             disabled={option.disabled || disabled() || c.component === "MultiSelect" && !checked(option)
               && options().filter(checked).length >= (c.max ?? options().length)}
             aria-pressed={c.component === "Choice" && c.action ? undefined : checked(option)}
             onClick={() => choose(option)}>
             <Show when={option.image}>{(image) => <SafeImage {...image()} allow={props.allowImage} partName="option-image" />}</Show>
-            <span>{option.label}</span><Show when={option.badge}><span part="tag">{option.badge}</span></Show>
+            <Show when={!stars} fallback={<span aria-hidden="true">&#9733;</span>}><span>{option.label}</span></Show><Show when={option.badge}><span part="tag">{option.badge}</span></Show>
             <For each={option.tags}>{(tag) => <span part="tag" data-tone={tag.tone ?? "neutral"}>{tag.label}</span>}</For>
             <Show when={option.description}><small>{option.description}</small></Show>
           </button>}</For>
@@ -252,21 +346,21 @@ export function Surface(props: SurfaceProps) {
       }
       case "Button": {
         const target = () => action(c.id)?.context.urn;
-        const navigation = c.action.event.name === "noeti_open_resource";
-        const connection = c.action.event.name === "noeti_connect_connection";
+        const navigation = !c.host && c.action.event.name === "noeti_open_resource";
+        const connection = !c.host && c.action.event.name === "noeti_connect_connection";
         const canOpen = () => {
           const urn = target();
-          return !props.onSelect && typeof urn === "string" && !!props.onNavigate && props.canNavigate?.(urn) === true;
+          return !replacement() && !props.onSelect && typeof urn === "string" && !!props.onNavigate && props.canNavigate?.(urn) === true;
         };
         const child = surface().components.get(c.child);
         const label = () => child?.component === "Text" ? dyn(child.text) : "Connect";
         return <div class="noeti-button-row" data-align={c.align}>
-          <Switch fallback={<button type="button" disabled={navigation ? !canOpen() : disabled() || !action(c.id)}
+          <Switch fallback={<button type="button" disabled={navigation ? !canOpen() : disabled() || !!c.host && !props.onHostAction || !action(c.id)}
             data-variant={c.variant} aria-label={c.iconOnly ? label() : undefined}
-            onClick={() => {
+            onClick={(event) => {
               const urn = target();
               if (navigation && canOpen() && typeof urn === "string") props.onNavigate?.(urn);
-              else if (!navigation) void submit(c.id);
+              else if (!navigation) void submit(c.id, c.host ? event.currentTarget : undefined);
             }}><Show when={c.icon || c.iconOnly}><ActionIcon name={c.icon} /></Show>
             <Show when={!c.iconOnly}><Node componentId={c.child} insideButton /></Show></button>}>
             <Match when={connection}><Connection

@@ -2177,5 +2177,519 @@
         }
       ]
     }
+  },
+  {
+    "name": "visit controls",
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "visit",
+            "catalogId": "https://noeti.dev/catalog/chat/v1",
+            "sendDataModel": false
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "visit",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "body"
+              },
+              {
+                "id": "body",
+                "component": "Column",
+                "children": [
+                  "title",
+                  "units",
+                  "cost",
+                  "duration",
+                  "time",
+                  "sheet"
+                ]
+              },
+              {
+                "id": "title",
+                "component": "Text",
+                "variant": "title",
+                "text": "AC routine service"
+              },
+              {
+                "id": "units",
+                "component": "NumberField",
+                "label": "AC units",
+                "value": {
+                  "path": "/units"
+                },
+                "stepper": {
+                  "min": 1,
+                  "max": 5,
+                  "step": 1
+                }
+              },
+              {
+                "id": "cost",
+                "component": "Text",
+                "variant": "value",
+                "text": "AED",
+                "total": {
+                  "quantity": {
+                    "path": "/units"
+                  },
+                  "unit": 350
+                }
+              },
+              {
+                "id": "duration",
+                "component": "Text",
+                "text": "Duration",
+                "total": {
+                  "quantity": {
+                    "path": "/units"
+                  },
+                  "unit": 30,
+                  "suffix": " minutes"
+                }
+              },
+              {
+                "id": "time",
+                "component": "Button",
+                "child": "bookLabel",
+                "action": {
+                  "event": {
+                    "name": "book",
+                    "context": {
+                      "qty": {
+                        "path": "/units"
+                      }
+                    }
+                  }
+                },
+                "variant": "primary",
+                "align": "stretch"
+              },
+              {
+                "id": "bookLabel",
+                "component": "Text",
+                "text": "Choose a time"
+              },
+              {
+                "id": "sheet",
+                "component": "Sheet",
+                "label": "Add a gate pass",
+                "child": "form"
+              },
+              {
+                "id": "form",
+                "component": "Column",
+                "children": [
+                  "visit",
+                  "upload",
+                  "details",
+                  "save"
+                ]
+              },
+              {
+                "id": "visit",
+                "component": "Text",
+                "text": "AC service, 16 Dec",
+                "variant": "title"
+              },
+              {
+                "id": "upload",
+                "component": "FileField",
+                "label": "Gate pass (image or PDF)",
+                "required": true
+              },
+              {
+                "id": "details",
+                "component": "TextField",
+                "label": "Pass details",
+                "value": {
+                  "path": "/note"
+                },
+                "variant": "longText"
+              },
+              {
+                "id": "save",
+                "component": "Button",
+                "child": "saveLabel",
+                "action": {
+                  "event": {
+                    "name": "savePass",
+                    "context": {
+                      "note": {
+                        "path": "/note"
+                      }
+                    }
+                  }
+                },
+                "host": true,
+                "variant": "primary",
+                "align": "stretch"
+              },
+              {
+                "id": "saveLabel",
+                "component": "Text",
+                "text": "Save pass"
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "visit",
+            "path": "/",
+            "value": {
+              "units": 3,
+              "note": ""
+            }
+          }
+        }
+      ]
+    },
+    "valid": true,
+    "actions": [
+      {
+        "valid": true,
+        "action": {
+          "kind": "ui_action",
+          "sourceResponseId": "resp_test",
+          "sourceItemId": "msg_test",
+          "surfaceId": "visit",
+          "sourceComponentId": "time",
+          "name": "book",
+          "context": {
+            "qty": 4
+          }
+        }
+      },
+      {
+        "valid": false,
+        "action": {
+          "kind": "ui_action",
+          "sourceResponseId": "resp_test",
+          "sourceItemId": "msg_test",
+          "surfaceId": "visit",
+          "sourceComponentId": "time",
+          "name": "book",
+          "context": {
+            "qty": 6
+          }
+        }
+      },
+      {
+        "valid": false,
+        "action": {
+          "kind": "ui_action",
+          "sourceResponseId": "resp_test",
+          "sourceItemId": "msg_test",
+          "surfaceId": "visit",
+          "sourceComponentId": "time",
+          "name": "book",
+          "context": {
+            "qty": 2.5
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "zero step",
+    "valid": false,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "visit",
+            "catalogId": "https://noeti.dev/catalog/chat/v1",
+            "sendDataModel": false
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "visit",
+            "components": [
+              {
+                "id": "root",
+                "component": "NumberField",
+                "label": "AC units",
+                "value": {
+                  "path": "/units"
+                },
+                "stepper": {
+                  "min": 1,
+                  "max": 5,
+                  "step": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "visit",
+            "path": "/",
+            "value": {
+              "units": 3,
+              "note": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid total",
+    "valid": false,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "visit",
+            "catalogId": "https://noeti.dev/catalog/chat/v1",
+            "sendDataModel": false
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "visit",
+            "components": [
+              {
+                "id": "root",
+                "component": "Text",
+                "variant": "value",
+                "text": "AED",
+                "total": {
+                  "quantity": {
+                    "path": "/note"
+                  },
+                  "unit": 25
+                }
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "visit",
+            "path": "/",
+            "value": {
+              "units": 3,
+              "note": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unsafe cover",
+    "valid": false,
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "visit",
+            "catalogId": "https://noeti.dev/catalog/chat/v1",
+            "sendDataModel": false
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "visit",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "child": "title",
+                "cover": "javascript:bad"
+              },
+              {
+                "id": "title",
+                "component": "Text",
+                "variant": "title",
+                "text": "AC routine service"
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "visit",
+            "path": "/",
+            "value": {
+              "units": 3,
+              "note": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "rating and appearance",
+    "surface": {
+      "kind": "ui",
+      "format": "a2ui",
+      "version": "0.9.1",
+      "catalogId": "https://noeti.dev/catalog/chat/v1",
+      "payload": [
+        {
+          "version": "v0.9.1",
+          "createSurface": {
+            "surfaceId": "visit",
+            "catalogId": "https://noeti.dev/catalog/chat/v1",
+            "sendDataModel": false
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateComponents": {
+            "surfaceId": "visit",
+            "components": [
+              {
+                "id": "root",
+                "component": "Card",
+                "tone": "highlight",
+                "child": "content"
+              },
+              {
+                "id": "content",
+                "component": "Column",
+                "children": [
+                  "rating",
+                  "theme",
+                  "more"
+                ]
+              },
+              {
+                "id": "rating",
+                "component": "Choice",
+                "label": "How was your visit?",
+                "presentation": "stars",
+                "value": {
+                  "path": "/rating"
+                },
+                "options": {
+                  "path": "/stars"
+                }
+              },
+              {
+                "id": "theme",
+                "component": "Choice",
+                "label": "Appearance",
+                "presentation": "segmented",
+                "value": {
+                  "path": "/mode"
+                },
+                "options": {
+                  "path": "/themes"
+                }
+              },
+              {
+                "id": "more",
+                "component": "Button",
+                "child": "moreLabel",
+                "action": {
+                  "event": {
+                    "name": "review",
+                    "context": {
+                      "rating": {
+                        "path": "/rating"
+                      },
+                      "mode": {
+                        "path": "/mode"
+                      }
+                    }
+                  }
+                },
+                "variant": "row",
+                "host": true
+              },
+              {
+                "id": "moreLabel",
+                "component": "Text",
+                "text": "Review feedback"
+              }
+            ]
+          }
+        },
+        {
+          "version": "v0.9.1",
+          "updateDataModel": {
+            "surfaceId": "visit",
+            "path": "/",
+            "value": {
+              "rating": "",
+              "stars": [
+                {
+                  "label": "1 stars",
+                  "value": "1"
+                },
+                {
+                  "label": "2 stars",
+                  "value": "2"
+                },
+                {
+                  "label": "3 stars",
+                  "value": "3"
+                },
+                {
+                  "label": "4 stars",
+                  "value": "4"
+                },
+                {
+                  "label": "5 stars",
+                  "value": "5"
+                }
+              ],
+              "mode": "light",
+              "themes": [
+                {
+                  "label": "Light",
+                  "value": "light"
+                },
+                {
+                  "label": "Dark",
+                  "value": "dark"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "valid": true
   }
 ]

@@ -102,6 +102,30 @@ Construct a separate client with `createChat({ operator: { read, reply, resume }
 
 Reply receives `customerMessageId`, `text` and `idempotencyKey`. A repeated reply must use the same key and payload. Preserve delivery state in transcript rows. Staff controls are independent of participant turns and staff can inspect saved Widgets without activating them. Revoke access when the handoff ends.
 
+## Host interactions
+
+The default chat still needs only an endpoint. To handle a Button locally, set `host: true` on the Button and provide `onAction` on Chat. Standalone Surface uses `onHostAction` for this callback and keeps `onAction` for normal chat turns. The Web Components accept the same JavaScript properties.
+
+```ts
+import type { HostAction } from "@kelindar/noeti-sdk/solid";
+
+chatElement.onAction = async ({ name, context, files }: HostAction) => {
+  if (name !== "savePass") throw new Error("Unknown action");
+  const form = new FormData();
+  form.set("upload", files.upload);
+  form.set("note", String(context.note ?? ""));
+  const response = await fetch("/api/visit/pass", { method: "POST", body: form });
+  if (!response.ok) throw new Error("Upload failed");
+  return response.json();
+};
+```
+
+A Sheet opens a modal containing its child. Each FileField supplies one File under its component ID to the host button in that sheet. Outside sheets, the scope is the outer surface. Files stay out of the chat transport. Validate the event, permissions, uploaded bytes and size on your server. Camera capture depends on browser and device support.
+
+Return nothing to finish locally or return `{revision, payload}` for a read-only replacement. Use the same surface ID and a full three-message v1 payload. For ongoing updates, assign `watchSurface(item, update)` to subscribe to your backend and return an unsubscribe function. Call `update({revision, payload})` with increasing positive integer revisions. Resend current state when a view remounts. Updates leave the stored transcript unchanged.
+
+For quantity controls, set `stepper: {min: 1, max: 5, step: 1}` on a NumberField bound to `/units`. A Text with `text: "AED"` and `total: {quantity: {path: "/units"}, unit: 350}` displays the current estimate. Recalculate on the server before booking. See the [browser example](examples/browser/main.tsx) with `?mode=web&visit` or `?mode=solid&rating`.
+
 ## Styles and compatibility
 
 The renderer supplies structure and keyboard behavior. The light DOM uses scoped classes and semantic attributes. Set custom properties on the host, such as `--noeti-font`, `--noeti-text`, `--noeti-surface`, `--noeti-message`, `--noeti-user-message`, `--noeti-border`, `--noeti-radius`, `--noeti-space`, `--noeti-accent`, `--noeti-focus` and `--noeti-shadow`. Status color hooks include `--noeti-success`, `--noeti-warning` and `--noeti-danger`.
@@ -116,7 +140,7 @@ Widget images only load from same-origin policy by default. A host can provide `
 
 | Catalog | SDK |
 | --- | --- |
-| v1 | All 25 controls, including media, carousels, choices, dates and review actions |
+| v1 | All 27 controls, including media, carousels, choices, dates and review actions |
 
 The SDK uses the restricted A2UI 0.9.1 envelope and keeps unknown history inert. Noeti owns the catalog and validates submitted actions. This repository records the exported catalog and fixtures under `catalog/`. When upgrading Noeti or the SDK, run conformance tests against the selected snapshot before enabling a newer catalog.
 
