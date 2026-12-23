@@ -98,6 +98,8 @@ The client sends one turn at a time. Retries preserve the original request ID an
 
 ### Operator integration
 
+For Go 1.27 or later, install `github.com/kelindar/noeti-sdk/go/handoff@v0.2.0`. Create one `handoff.New(origin, inboxKey)` client per inbox credential and reuse it across requests. Pass the chat's `storage.URN` and active handoff ID to `Transcript`, `Reply` and `Resume`. Keep the participant delegation key separate.
+
 Construct a separate client with `createChat({ operator: { read, reply, resume } })`. Resolve the right inbox and active handoff on the host. Check staff access on every request. The host transport forwards reads, replies and resume using the existing Noeti handoff endpoints and an inbox credential kept on the server.
 
 Reply receives `customerMessageId`, `text` and `idempotencyKey`. A repeated reply must use the same key and payload. Preserve delivery state in transcript rows. Staff controls are independent of participant turns and staff can inspect saved Widgets without activating them. Revoke access when the handoff ends.
